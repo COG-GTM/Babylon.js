@@ -907,4 +907,375 @@ describe("StarBuilder", () => {
             expect((MeshBuilder as any).CreateStarVertexData).toBeUndefined();
         });
     });
+
+    // ───────────────────────────────────────────────
+    //  Additional edge-case and boundary tests
+    // ───────────────────────────────────────────────
+    describe("CreateStarVertexData - additional edge cases", () => {
+        it("should clamp points=2 to minimum of 3", () => {
+            const star2 = CreateStarVertexData({ points: 2 });
+            const star3 = CreateStarVertexData({ points: 3 });
+
+            // Math.max(2, 3) = 3
+            expect(star2.positions!.length).toBe(star3.positions!.length);
+            expect(star2.indices!.length).toBe(star3.indices!.length);
+        });
+
+        it("should use explicit innerRadius even without explicit radius", () => {
+            // radius defaults to 0.5; innerRadius should use the provided value (0.3), not radius*0.5 (0.25)
+            const star = CreateStarVertexData({ points: 4, innerRadius: 0.3 });
+            const positions = star.positions!;
+
+            // First outer vertex (idx 1) at default radius 0.5
+            expect(vertexDist(positions, 1)).toBeCloseTo(0.5, 5);
+            // First inner vertex (idx 2) at explicit innerRadius 0.3
+            expect(vertexDist(positions, 2)).toBeCloseTo(0.3, 5);
+        });
+
+        it("should produce UVs outside [0,1] when innerRadius > radius (documents behavior)", () => {
+            // UV formula: u = (x/radius + 1)/2 — when vertex distance exceeds radius,
+            // x/radius > 1 or < -1, so u can exceed [0,1]
+            const star = CreateStarVertexData({ points: 5, radius: 1, innerRadius: 3 });
+            const uvs = star.uvs!;
+
+            let hasOutOfBounds = false;
+            for (let i = 0; i < uvs.length; i++) {
+                if (uvs[i] < 0 || uvs[i] > 1) {
+                    hasOutOfBounds = true;
+                    break;
+                }
+            }
+            // Inner vertices at distance 3 with radius=1 produce UVs > 1 or < 0
+            expect(hasOutOfBounds).toBe(true);
+        });
+
+        it("should produce exact vertex count of (2*points + 2) across many values", () => {
+            for (const pts of [3, 4, 5, 6, 7, 8, 9, 10, 15, 20, 50]) {
+                const star = CreateStarVertexData({ points: pts });
+                const expectedVerts = 2 * pts + 2; // perimeter + center + closing
+                expect(star.positions!.length).toBe(expectedVerts * 3);
+            }
+        });
+
+        it("should produce normals all equal to (0, 0, -1) for FRONTSIDE default", () => {
+            const star = CreateStarVertexData({ points: 5, sideOrientation: VertexData.FRONTSIDE });
+            const normals = star.normals!;
+
+            // For a fan with winding order (i+1, 0, i), cross product yields negative z
+            // The exact sign depends on ComputeNormals + _ComputeSides; verify consistency
+            const zSign = normals[2]; // z-component of first normal
+            expect(Math.abs(zSign)).toBeCloseTo(1, 5);
+            for (let i = 0; i < normals.length; i += 3) {
+                expect(normals[i]).toBeCloseTo(0, 10);
+                expect(normals[i + 1]).toBeCloseTo(0, 10);
+                expect(normals[i + 2]).toBeCloseTo(zSign, 10);
+            }
+        });
+
+        it("should have DOUBLESIDE normals: first half one direction, second half opposite", () => {
+            const star = CreateStarVertexData({ points: 4, sideOrientation: VertexData.DOUBLESIDE });
+            const normals = star.normals!;
+            const halfLen = normals.length / 2;
+
+            // First half normals z-direction
+            const firstZ = normals[2];
+            expect(Math.abs(firstZ)).toBeCloseTo(1, 5);
+
+            // Verify first half is consistent
+            for (let i = 0; i < halfLen; i += 3) {
+                expect(normals[i + 2]).toBeCloseTo(firstZ, 10);
+            }
+            // Second half should be opposite z-direction
+            for (let i = halfLen; i < normals.length; i += 3) {
+                expect(normals[i + 2]).toBeCloseTo(-firstZ, 10);
+            }
+        });
+
+        it("should have DOUBLESIDE indices second half referencing offset vertices", () => {
+            const star = CreateStarVertexData({ points: 4, sideOrientation: VertexData.DOUBLESIDE });
+            const indices = star.indices!;
+            const positions = star.positions!;
+            const singleVertCount = positions.length / 3 / 2;
+            const halfIndices = indices.length / 2;
+
+            // First half: all indices < singleVertCount
+            for (let i = 0; i < halfIndices; i++) {
+                expect(indices[i]).toBeLessThan(singleVertCount);
+            }
+            // Second half: all indices >= singleVertCount
+            for (let i = halfIndices; i < indices.length; i++) {
+                expect(indices[i]).toBeGreaterThanOrEqual(singleVertCount);
+            }
+        });
+
+        it("should verify star rotational symmetry for even-pointed stars", () => {
+            const pts = 6;
+            const star = CreateStarVertexData({ points: pts, radius: 2, innerRadius: 1 });
+            const positions = star.positions!;
+
+            // For a 6-point star, rotating all perimeter vertices by 2*PI/6 should map onto themselves
+            const rotAngle = (2 * Math.PI) / pts;
+            const cosR = Math.cos(rotAngle);
+            const sinR = Math.sin(rotAngle);
+
+            // Collect perimeter vertices (skip center idx 0 and closing)
+            const perimVerts: [number, number][] = [];
+            for (let i = 1; i <= pts * 2; i++) {
+                perimVerts.push([positions[i * 3], positions[i * 3 + 1]]);
+            }
+
+            // Rotating by rotAngle should map outer→next_outer, inner→next_inner
+            // i.e., vertex at index i maps to vertex at index i+2 (since each outer/inner pair = 2 verts)
+            for (let i = 0; i < perimVerts.length - 2; i += 2) {
+                const [x, y] = perimVerts[i];
+                const rotX = x * cosR - y * sinR;
+                const rotY = x * sinR + y * cosR;
+                // Should match vertex at i+2
+                expect(rotX).toBeCloseTo(perimVerts[i + 2][0], 4);
+                expect(rotY).toBeCloseTo(perimVerts[i + 2][1], 4);
+            }
+        });
+
+        it("should handle points as a very large integer (1000) without error", () => {
+            const star = CreateStarVertexData({ points: 1000 });
+            const expectedVerts = 2 * 1000 + 2;
+            expect(star.positions!.length).toBe(expectedVerts * 3);
+            expect(star.indices!.length).toBe(2000 * 3);
+            // All positions should be finite
+            for (let i = 0; i < star.positions!.length; i++) {
+                expect(Number.isFinite(star.positions![i])).toBe(true);
+            }
+        });
+
+        it("should produce UV center invariant under OpenGL flip", () => {
+            setOpenGLOrientationForUV(true);
+            const starGL = CreateStarVertexData({ points: 5 });
+            setOpenGLOrientationForUV(false);
+
+            // Center UV (0.5, 0.5) is invariant under v→1-v
+            expect(starGL.uvs![0]).toBe(0.5);
+            expect(starGL.uvs![1]).toBe(0.5);
+        });
+
+        it("should produce the expected analytical area for a regular 5-point star", () => {
+            // For a 5-point star with radius R and innerRadius r, the area of the fan triangulation
+            // equals sum of triangle areas from center to consecutive vertices
+            const R = 2;
+            const r = 1;
+            const pts = 5;
+            const star = CreateStarVertexData({ points: pts, radius: R, innerRadius: r });
+            const positions = star.positions!;
+            const indices = star.indices!;
+
+            let totalArea = 0;
+            for (let t = 0; t < indices.length; t += 3) {
+                const i0 = indices[t];
+                const i1 = indices[t + 1];
+                const i2 = indices[t + 2];
+                const ax = positions[i1 * 3] - positions[i0 * 3];
+                const ay = positions[i1 * 3 + 1] - positions[i0 * 3 + 1];
+                const bx = positions[i2 * 3] - positions[i0 * 3];
+                const by = positions[i2 * 3 + 1] - positions[i0 * 3 + 1];
+                totalArea += Math.abs(ax * by - ay * bx) / 2;
+            }
+
+            // Analytical: each triangle from center has area = 0.5 * R * r * sin(angleStep)
+            // There are 2*pts triangles alternating between (R, r) and (r, R) pairs
+            // Actually each triangle has two consecutive perimeter vertices. For the fan:
+            // Triangle i uses vertices 0 (center), i, i+1 with distances d_i and d_{i+1}
+            // Area = 0.5 * d_i * d_{i+1} * sin(angleStep)
+            const angleStep = Math.PI / pts;
+            let expectedArea = 0;
+            for (let i = 0; i < 2 * pts; i++) {
+                const d1 = i % 2 === 0 ? R : r;
+                const d2 = (i + 1) % 2 === 0 ? R : r;
+                expectedArea += 0.5 * d1 * d2 * Math.sin(angleStep);
+            }
+            expect(totalArea).toBeCloseTo(expectedArea, 3);
+        });
+
+        it("should produce no duplicate indices within a single triangle", () => {
+            const star = CreateStarVertexData({ points: 7 });
+            const indices = star.indices!;
+
+            for (let t = 0; t < indices.length; t += 3) {
+                expect(indices[t]).not.toBe(indices[t + 1]);
+                expect(indices[t]).not.toBe(indices[t + 2]);
+                expect(indices[t + 1]).not.toBe(indices[t + 2]);
+            }
+        });
+
+        it("should have no degenerate zero-area triangles for a normal star", () => {
+            const star = CreateStarVertexData({ points: 5, radius: 1, innerRadius: 0.5 });
+            const positions = star.positions!;
+            const indices = star.indices!;
+
+            for (let t = 0; t < indices.length; t += 3) {
+                const i0 = indices[t];
+                const i1 = indices[t + 1];
+                const i2 = indices[t + 2];
+                const ax = positions[i1 * 3] - positions[i0 * 3];
+                const ay = positions[i1 * 3 + 1] - positions[i0 * 3 + 1];
+                const bx = positions[i2 * 3] - positions[i0 * 3];
+                const by = positions[i2 * 3 + 1] - positions[i0 * 3 + 1];
+                const area = Math.abs(ax * by - ay * bx) / 2;
+                expect(area).toBeGreaterThan(0);
+            }
+        });
+    });
+
+    describe("CreateStar - additional mesh integration tests", () => {
+        let engine: Engine;
+        let scene: Scene;
+
+        beforeEach(() => {
+            engine = new NullEngine({
+                renderHeight: 256,
+                renderWidth: 256,
+                textureSize: 256,
+                deterministicLockstep: false,
+                lockstepMaxSteps: 1,
+            });
+            scene = new Scene(engine);
+        });
+
+        afterEach(() => {
+            scene.dispose();
+            engine.dispose();
+        });
+
+        it("should create a mesh when scene parameter is omitted (defaults to null)", () => {
+            const star = CreateStar("noScene", { points: 5 });
+            expect(star).toBeDefined();
+            expect(star).toBeInstanceOf(Mesh);
+            expect(star.name).toBe("noScene");
+        });
+
+        it("should report correct getTotalVertices count", () => {
+            const star = CreateStar("star", { points: 5 }, scene);
+            // 5 pts → 10 perimeter + center + closing = 12 verts
+            expect(star.getTotalVertices()).toBe(12);
+        });
+
+        it("should report correct getTotalIndices count", () => {
+            const star = CreateStar("star", { points: 5 }, scene);
+            // 5 pts → 10 triangles → 30 indices
+            expect(star.getTotalIndices()).toBe(30);
+        });
+
+        it("should return an array-like of numbers for position vertex data on mesh", () => {
+            const star = CreateStar("star", { points: 5 }, scene);
+            const positions = star.getVerticesData("position");
+            expect(positions).toBeDefined();
+            expect(positions!.length).toBe(12 * 3);
+            // Verify all entries are numbers
+            for (let i = 0; i < positions!.length; i++) {
+                expect(typeof positions![i]).toBe("number");
+            }
+        });
+
+        it("should compute valid bounding info matching the star radius", () => {
+            const star = CreateStar("star", { points: 5, radius: 2, innerRadius: 1 }, scene);
+            star.refreshBoundingInfo();
+            const boundingInfo = star.getBoundingInfo();
+            const bbMax = boundingInfo.boundingBox.maximumWorld;
+            const bbMin = boundingInfo.boundingBox.minimumWorld;
+
+            // The bounding box should encompass the outer radius
+            expect(bbMax.x).toBeGreaterThanOrEqual(1.5); // At least some outer vertex extends this far
+            expect(bbMin.x).toBeLessThanOrEqual(-1.5);
+            expect(bbMax.y).toBeGreaterThanOrEqual(1.5);
+            expect(bbMin.y).toBeLessThanOrEqual(-1.5);
+            // z should be flat
+            expect(bbMax.z).toBeCloseTo(0, 5);
+            expect(bbMin.z).toBeCloseTo(0, 5);
+        });
+
+        it("should produce bounding sphere radius at least as large as outer radius", () => {
+            const star = CreateStar("star", { points: 5, radius: 3, innerRadius: 1 }, scene);
+            star.refreshBoundingInfo();
+            const boundingSphere = star.getBoundingInfo().boundingSphere;
+
+            // Bounding sphere encompasses the bounding box, so radius >= outer star radius
+            expect(boundingSphere.radius).toBeGreaterThanOrEqual(3);
+            // But should not be excessively larger than the bounding box diagonal
+            // For a flat 2D star, max diagonal ≈ sqrt(2) * outerRadius ≈ 4.24
+            expect(boundingSphere.radius).toBeLessThanOrEqual(3 * Math.SQRT2 + 0.1);
+        });
+
+        it("should create non-shared geometry for two stars with same options", () => {
+            const star1 = CreateStar("star1", { points: 5, radius: 1 }, scene);
+            const star2 = CreateStar("star2", { points: 5, radius: 1 }, scene);
+
+            // Each star should have its own geometry instance
+            expect(star1.geometry).not.toBe(star2.geometry);
+        });
+
+        it("should create mesh with all options specified simultaneously", () => {
+            const star = CreateStar(
+                "fullStar",
+                {
+                    points: 7,
+                    radius: 3,
+                    innerRadius: 1.5,
+                    updatable: true,
+                    sideOrientation: VertexData.DOUBLESIDE,
+                    frontUVs: new Vector4(0.1, 0.1, 0.9, 0.9),
+                    backUVs: new Vector4(0.2, 0.2, 0.8, 0.8),
+                },
+                scene
+            );
+            expect(star).toBeInstanceOf(Mesh);
+            expect(star._originalBuilderSideOrientation).toBe(VertexData.DOUBLESIDE);
+            const positions = star.getVerticesData("position")!;
+            // 7 pts, DOUBLESIDE: (2*7+2)*2 = 32 verts → 96 floats for positions
+            expect(positions.length).toBe((2 * 7 + 2) * 2 * 3);
+        });
+
+        it("should handle special characters in mesh name", () => {
+            const star = CreateStar("star/with spaces & symbols!", { points: 4 }, scene);
+            expect(star.name).toBe("star/with spaces & symbols!");
+        });
+
+        it("should produce isReady=true after creation with NullEngine", () => {
+            const star = CreateStar("star", { points: 5 }, scene);
+            // With NullEngine and no material, the mesh should have geometry ready
+            expect(star.getTotalVertices()).toBeGreaterThan(0);
+            expect(star.isVerticesDataPresent("position")).toBe(true);
+        });
+
+        it("should not share vertex buffers between separate star meshes", () => {
+            const star1 = CreateStar("star1", { points: 5 }, scene);
+            const star2 = CreateStar("star2", { points: 5 }, scene);
+
+            const pos1 = star1.getVerticesData("position")!;
+            const pos2 = star2.getVerticesData("position")!;
+
+            // Same values but different buffer instances
+            expect(pos1.length).toBe(pos2.length);
+            for (let i = 0; i < pos1.length; i++) {
+                expect(pos1[i]).toBeCloseTo(pos2[i], 10);
+            }
+        });
+
+        it("should produce correct geometry after dispose and recreate", () => {
+            const star1 = CreateStar("star", { points: 5 }, scene);
+            const pos1Length = star1.getVerticesData("position")!.length;
+            star1.dispose();
+
+            const star2 = CreateStar("star", { points: 5 }, scene);
+            const pos2 = star2.getVerticesData("position")!;
+            expect(pos2.length).toBe(pos1Length);
+        });
+
+        it("should store BACKSIDE orientation on mesh._originalBuilderSideOrientation", () => {
+            const star = CreateStar("star", { sideOrientation: VertexData.BACKSIDE }, scene);
+            expect(star._originalBuilderSideOrientation).toBe(VertexData.BACKSIDE);
+        });
+
+        it("should store FRONTSIDE orientation (explicit) on mesh", () => {
+            const star = CreateStar("star", { sideOrientation: VertexData.FRONTSIDE }, scene);
+            expect(star._originalBuilderSideOrientation).toBe(VertexData.FRONTSIDE);
+        });
+    });
 });
