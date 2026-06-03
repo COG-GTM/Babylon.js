@@ -221,6 +221,151 @@ describe("StarBuilder", () => {
                 expect(vertexDist(positions, i)).toBeCloseTo(1, 5);
             }
         });
+
+        it("should double geometry when using DOUBLESIDE orientation", () => {
+            const front = CreateStarVertexData({ points: 5, sideOrientation: VertexData.FRONTSIDE });
+            const double = CreateStarVertexData({ points: 5, sideOrientation: VertexData.DOUBLESIDE });
+
+            expect(double.positions!.length).toBe(front.positions!.length * 2);
+            expect(double.indices!.length).toBe(front.indices!.length * 2);
+            expect(double.normals!.length).toBe(front.normals!.length * 2);
+            expect(double.uvs!.length).toBe(front.uvs!.length * 2);
+        });
+
+        it("should negate normals when using BACKSIDE orientation", () => {
+            const front = CreateStarVertexData({ points: 5, sideOrientation: VertexData.FRONTSIDE });
+            const back = CreateStarVertexData({ points: 5, sideOrientation: VertexData.BACKSIDE });
+            const frontNormals = front.normals!;
+            const backNormals = back.normals!;
+
+            expect(backNormals.length).toBe(frontNormals.length);
+            for (let i = 0; i < frontNormals.length; i++) {
+                expect(backNormals[i]).toBeCloseTo(-frontNormals[i], 5);
+            }
+        });
+
+        it("should reverse triangle winding for BACKSIDE orientation", () => {
+            const front = CreateStarVertexData({ points: 4, sideOrientation: VertexData.FRONTSIDE });
+            const back = CreateStarVertexData({ points: 4, sideOrientation: VertexData.BACKSIDE });
+
+            // _ComputeSides swaps indices[i] and indices[i+2] for BACKSIDE
+            for (let t = 0; t < front.indices!.length; t += 3) {
+                expect(back.indices![t]).toBe(front.indices![t + 2]);
+                expect(back.indices![t + 1]).toBe(front.indices![t + 1]);
+                expect(back.indices![t + 2]).toBe(front.indices![t]);
+            }
+        });
+
+        it("should fall back to default radius (0.5) when radius is 0 (falsy)", () => {
+            const starZeroR = CreateStarVertexData({ points: 4, radius: 0 });
+            const positions = starZeroR.positions!;
+
+            // First perimeter vertex should be at the default radius 0.5
+            expect(vertexDist(positions, 1)).toBeCloseTo(0.5, 5);
+        });
+
+        it("should fall back to default innerRadius when innerRadius is 0 (falsy)", () => {
+            const star = CreateStarVertexData({ points: 4, radius: 2, innerRadius: 0 });
+            const positions = star.positions!;
+
+            // Inner vertex (index 2) should default to radius*0.5 = 1.0
+            expect(vertexDist(positions, 2)).toBeCloseTo(1.0, 5);
+        });
+
+        it("should allow innerRadius greater than radius (inverted star)", () => {
+            const star = CreateStarVertexData({ points: 5, radius: 1, innerRadius: 2 });
+            const positions = star.positions!;
+
+            // Outer vertex (index 1, even) at radius=1, inner vertex (index 2, odd) at innerRadius=2
+            expect(vertexDist(positions, 1)).toBeCloseTo(1, 5);
+            expect(vertexDist(positions, 2)).toBeCloseTo(2, 5);
+        });
+
+        it("should alternate outer and inner vertices correctly", () => {
+            const star = CreateStarVertexData({ points: 5, radius: 3, innerRadius: 1 });
+            const positions = star.positions!;
+
+            // Skip center (0) and closing vertex (last)
+            const perimeterCount = 10; // 5*2
+            for (let i = 0; i < perimeterCount; i++) {
+                const vertIdx = i + 1;
+                const dist = vertexDist(positions, vertIdx);
+                if (i % 2 === 0) {
+                    expect(dist).toBeCloseTo(3, 5); // outer
+                } else {
+                    expect(dist).toBeCloseTo(1, 5); // inner
+                }
+            }
+        });
+
+        it("should space perimeter vertices uniformly by angleStep = PI/points", () => {
+            const pts = 6;
+            const radius = 1;
+            const innerRadius = 0.5;
+            const star = CreateStarVertexData({ points: pts, radius, innerRadius });
+            const positions = star.positions!;
+
+            const angleStep = Math.PI / pts;
+            for (let i = 0; i < pts * 2; i++) {
+                const vertIdx = i + 1;
+                const x = positions[vertIdx * 3];
+                const y = positions[vertIdx * 3 + 1];
+                const expectedAngle = i * angleStep - Math.PI / 2;
+                const r = i % 2 === 0 ? radius : innerRadius;
+                expect(x).toBeCloseTo(Math.cos(expectedAngle) * r, 5);
+                expect(y).toBeCloseTo(Math.sin(expectedAngle) * r, 5);
+            }
+        });
+
+        it("should have all indices referencing valid vertex positions", () => {
+            const star = CreateStarVertexData({ points: 7 });
+            const vertexCount = star.positions!.length / 3;
+            const indices = star.indices!;
+
+            for (let i = 0; i < indices.length; i++) {
+                expect(indices[i]).toBeGreaterThanOrEqual(0);
+                expect(indices[i]).toBeLessThan(vertexCount);
+            }
+        });
+
+        it("should have consistent winding order across all triangles (FRONTSIDE)", () => {
+            // For a flat star in z=0 with FRONTSIDE, all triangles should produce
+            // normals in the same z-direction (consistent winding)
+            const star = CreateStarVertexData({ points: 6, sideOrientation: VertexData.FRONTSIDE });
+            const positions = star.positions!;
+            const indices = star.indices!;
+
+            let positiveZ = 0;
+            let negativeZ = 0;
+            for (let t = 0; t < indices.length; t += 3) {
+                const i0 = indices[t], i1 = indices[t + 1], i2 = indices[t + 2];
+                // Cross product of (v1-v0) x (v2-v0) z-component
+                const ax = positions[i1 * 3] - positions[i0 * 3];
+                const ay = positions[i1 * 3 + 1] - positions[i0 * 3 + 1];
+                const bx = positions[i2 * 3] - positions[i0 * 3];
+                const by = positions[i2 * 3 + 1] - positions[i0 * 3 + 1];
+                const crossZ = ax * by - ay * bx;
+                if (crossZ > 0) positiveZ++;
+                else negativeZ++;
+            }
+            // All triangles should wind the same way
+            expect(positiveZ === 0 || negativeZ === 0).toBe(true);
+        });
+
+        it("should have matching lengths for positions, normals, and uvs arrays", () => {
+            const star = CreateStarVertexData({ points: 5 });
+            const vertexCount = star.positions!.length / 3;
+            expect(star.normals!.length).toBe(vertexCount * 3);
+            expect(star.uvs!.length).toBe(vertexCount * 2);
+        });
+
+        it("should produce a very small innerRadius without errors", () => {
+            const star = CreateStarVertexData({ points: 5, radius: 1, innerRadius: 0.001 });
+            expect(star.positions!.length).toBeGreaterThan(0);
+
+            // Inner vertices should be near-zero distance
+            expect(vertexDist(star.positions!, 2)).toBeCloseTo(0.001, 4);
+        });
     });
 
     // ───────────────────────────────────────────────
@@ -278,6 +423,46 @@ describe("StarBuilder", () => {
             const positions = star.getVerticesData("position");
             expect(positions).toBeDefined();
         });
+
+        it("should register the mesh in the scene", () => {
+            const star = CreateStar("sceneStar", { points: 4 }, scene);
+            expect(scene.meshes).toContain(star);
+        });
+
+        it("should expose normals and uvs on the created mesh", () => {
+            const star = CreateStar("star", { points: 5 }, scene);
+            const normals = star.getVerticesData("normal");
+            const uvs = star.getVerticesData("uv");
+
+            expect(normals).toBeDefined();
+            expect(normals!.length).toBeGreaterThan(0);
+            expect(uvs).toBeDefined();
+            expect(uvs!.length).toBeGreaterThan(0);
+        });
+
+        it("should create DOUBLESIDE mesh with doubled vertex data", () => {
+            const front = CreateStar("front", { points: 5, sideOrientation: VertexData.FRONTSIDE }, scene);
+            const double = CreateStar("double", { points: 5, sideOrientation: VertexData.DOUBLESIDE }, scene);
+
+            const frontPos = front.getVerticesData("position")!;
+            const doublePos = double.getVerticesData("position")!;
+
+            expect(doublePos.length).toBe(frontPos.length * 2);
+        });
+
+        it("should create a mesh with scene=null without throwing", () => {
+            const star = CreateStar("nullScene", { points: 4 }, null);
+            expect(star).toBeDefined();
+            expect(star.name).toBe("nullScene");
+        });
+
+        it("should propagate options to the underlying vertex data", () => {
+            const star = CreateStar("star", { points: 4, radius: 2, innerRadius: 1 }, scene);
+            const positions = star.getVerticesData("position")!;
+
+            // 4 points → 8 perimeter + center + closing = 10 verts → 30 position floats
+            expect(positions.length).toBe(10 * 3);
+        });
     });
 
     // ───────────────────────────────────────────────
@@ -286,6 +471,10 @@ describe("StarBuilder", () => {
     describe("MeshBuilder integration", () => {
         it("should expose CreateStar on MeshBuilder", () => {
             expect(typeof MeshBuilder.CreateStar).toBe("function");
+        });
+
+        it("should be the same function reference as the named export", () => {
+            expect(MeshBuilder.CreateStar).toBe(CreateStar);
         });
     });
 
