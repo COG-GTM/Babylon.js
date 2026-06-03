@@ -1,9 +1,12 @@
 import { CreateStarVertexData, CreateStar, StarBuilder } from "core/Meshes/Builders/starBuilder";
 import { MeshBuilder } from "core/Meshes/meshBuilder";
 import { VertexData } from "core/Meshes/mesh.vertexData";
+import { Mesh } from "core/Meshes/mesh";
+import { Vector4 } from "core/Maths/math.vector";
 import type { Engine } from "core/Engines/engine";
 import { NullEngine } from "core/Engines/nullEngine";
 import { Scene } from "core/scene";
+import { setOpenGLOrientationForUV } from "core/Compat/compatibilityOptions";
 
 function vertexDist(positions: ArrayLike<number>, vertexIndex: number): number {
     const x = positions[vertexIndex * 3];
@@ -366,6 +369,130 @@ describe("StarBuilder", () => {
             // Inner vertices should be near-zero distance
             expect(vertexDist(star.positions!, 2)).toBeCloseTo(0.001, 4);
         });
+
+        it("should return a VertexData instance", () => {
+            const vertexData = CreateStarVertexData({ points: 5 });
+            expect(vertexData).toBeInstanceOf(VertexData);
+        });
+
+        it("should pass through negative radius without fallback", () => {
+            const star = CreateStarVertexData({ points: 4, radius: -2 });
+            const positions = star.positions!;
+            // Negative radius is truthy, so it passes through the || guard.
+            // First outer vertex should be at distance |radius| = 2
+            expect(vertexDist(positions, 1)).toBeCloseTo(2, 5);
+        });
+
+        it("should pass through negative innerRadius without fallback", () => {
+            const star = CreateStarVertexData({ points: 4, radius: 2, innerRadius: -1 });
+            const positions = star.positions!;
+            // Negative innerRadius is truthy; inner vertex at distance 1
+            expect(vertexDist(positions, 2)).toBeCloseTo(1, 5);
+        });
+
+        it("should have closing vertex UV matching first perimeter vertex UV", () => {
+            const star = CreateStarVertexData({ points: 5 });
+            const uvs = star.uvs!;
+            const vertCount = star.positions!.length / 3;
+            // First perimeter vertex UV at indices [2, 3], closing vertex UV at end
+            const closingUvIdx = (vertCount - 1) * 2;
+            expect(uvs[closingUvIdx]).toBeCloseTo(uvs[2], 10);
+            expect(uvs[closingUvIdx + 1]).toBeCloseTo(uvs[3], 10);
+        });
+
+        it("should flip UVs when useOpenGLOrientationForUV is enabled", () => {
+            setOpenGLOrientationForUV(false);
+            const starDefault = CreateStarVertexData({ points: 4, radius: 1 });
+            const uvsDefault = starDefault.uvs!.slice();
+
+            setOpenGLOrientationForUV(true);
+            const starGL = CreateStarVertexData({ points: 4, radius: 1 });
+            const uvsGL = starGL.uvs!;
+
+            // Restore before any assertions can throw
+            setOpenGLOrientationForUV(false);
+
+            // U coordinates should remain the same; V coordinates should differ
+            // For the center vertex the UV is (0.5, 0.5) which is invariant under v→1-v
+            // Check a non-center vertex (index 1, uv index 2-3)
+            expect(uvsGL[2]).toBeCloseTo(uvsDefault[2], 10); // u unchanged
+            expect(uvsGL[3]).toBeCloseTo(1 - uvsDefault[3], 5); // v flipped
+        });
+
+        it("should apply frontUVs/backUVs with DOUBLESIDE orientation", () => {
+            const frontUVs = new Vector4(0.25, 0.25, 0.75, 0.75);
+            const backUVs = new Vector4(0.1, 0.1, 0.9, 0.9);
+            const star = CreateStarVertexData({
+                points: 4,
+                sideOrientation: VertexData.DOUBLESIDE,
+                frontUVs,
+                backUVs,
+            });
+            const uvs = star.uvs!;
+            // DOUBLESIDE doubles vertex data; UVs should exist and be in [0,1]
+            expect(uvs.length).toBeGreaterThan(0);
+            for (let i = 0; i < uvs.length; i++) {
+                expect(uvs[i]).toBeGreaterThanOrEqual(0);
+                expect(uvs[i]).toBeLessThanOrEqual(1);
+            }
+            // With custom frontUVs the front-half UVs should be remapped within [0.25,0.75]
+            const singleSideVertCount = star.positions!.length / 3 / 2;
+            const frontUvSlice = uvs.slice(0, singleSideVertCount * 2);
+            for (let i = 0; i < frontUvSlice.length; i += 2) {
+                expect(frontUvSlice[i]).toBeGreaterThanOrEqual(frontUVs.x - 0.001);
+                expect(frontUvSlice[i]).toBeLessThanOrEqual(frontUVs.z + 0.001);
+                expect(frontUvSlice[i + 1]).toBeGreaterThanOrEqual(frontUVs.y - 0.001);
+                expect(frontUvSlice[i + 1]).toBeLessThanOrEqual(frontUVs.w + 0.001);
+            }
+        });
+
+        it("should compute correct UV for the first outer vertex", () => {
+            // With default 5 pts, radius=1, first outer vertex at angle -PI/2 → (x≈0, y=-1)
+            // u = (0/1 + 1)/2 = 0.5, v = (1 - (-1)/1)/2 = 1.0
+            const star = CreateStarVertexData({ points: 5, radius: 1 });
+            const uvs = star.uvs!;
+            expect(uvs[2]).toBeCloseTo(0.5, 5); // u of first outer vertex
+            // v depends on useOpenGLOrientationForUV (default false), so v = (1 - y/r)/2 = 1.0
+            expect(uvs[3]).toBeCloseTo(1.0, 5);
+        });
+
+        it("should produce a centroid near the origin for a symmetric star", () => {
+            const star = CreateStarVertexData({ points: 5, radius: 2, innerRadius: 1 });
+            const positions = star.positions!;
+            const vertCount = positions.length / 3;
+            let sumX = 0,
+                sumY = 0;
+            // Sum all perimeter vertices (skip center idx 0 and closing vertex)
+            for (let i = 1; i < vertCount - 1; i++) {
+                sumX += positions[i * 3];
+                sumY += positions[i * 3 + 1];
+            }
+            const perimeterCount = vertCount - 2;
+            expect(sumX / perimeterCount).toBeCloseTo(0, 3);
+            expect(sumY / perimeterCount).toBeCloseTo(0, 3);
+        });
+
+        it("should produce correct geometry for minimum 3 points", () => {
+            const star = CreateStarVertexData({ points: 3, radius: 1, innerRadius: 0.5 });
+            const positions = star.positions!;
+            // 3 pts → 6 perimeter + center + closing = 8 verts → 24 floats
+            expect(positions.length).toBe(8 * 3);
+            // 6 triangles → 18 indices
+            expect(star.indices!.length).toBe(6 * 3);
+            // Verify all perimeter vertices exist at expected distances
+            for (let i = 0; i < 6; i++) {
+                const dist = vertexDist(positions, i + 1);
+                const expected = i % 2 === 0 ? 1 : 0.5;
+                expect(dist).toBeCloseTo(expected, 5);
+            }
+        });
+
+        it("should handle very large radius values", () => {
+            const star = CreateStarVertexData({ points: 5, radius: 100000, innerRadius: 50000 });
+            expect(star.positions!.length).toBeGreaterThan(0);
+            expect(vertexDist(star.positions!, 1)).toBeCloseTo(100000, 0);
+            expect(vertexDist(star.positions!, 2)).toBeCloseTo(50000, 0);
+        });
     });
 
     // ───────────────────────────────────────────────
@@ -463,6 +590,67 @@ describe("StarBuilder", () => {
             // 4 points → 8 perimeter + center + closing = 10 verts → 30 position floats
             expect(positions.length).toBe(10 * 3);
         });
+
+        it("should return a Mesh instance", () => {
+            const star = CreateStar("star", { points: 5 }, scene);
+            expect(star).toBeInstanceOf(Mesh);
+        });
+
+        it("should dispose without throwing", () => {
+            const star = CreateStar("star", { points: 5 }, scene);
+            expect(() => star.dispose()).not.toThrow();
+            expect(scene.meshes).not.toContain(star);
+        });
+
+        it("should allow multiple stars in the same scene without interference", () => {
+            const star1 = CreateStar("star1", { points: 3, radius: 1 }, scene);
+            const star2 = CreateStar("star2", { points: 6, radius: 2 }, scene);
+
+            expect(scene.meshes).toContain(star1);
+            expect(scene.meshes).toContain(star2);
+
+            const pos1 = star1.getVerticesData("position")!;
+            const pos2 = star2.getVerticesData("position")!;
+            // Different point counts produce different vertex counts
+            expect(pos1.length).not.toBe(pos2.length);
+        });
+
+        it("should default sideOrientation to FRONTSIDE via _GetDefaultSideOrientation", () => {
+            const star = CreateStar("star", {}, scene);
+            // _GetDefaultSideOrientation(undefined) returns FRONTSIDE
+            expect(star._originalBuilderSideOrientation).toBe(Mesh.FRONTSIDE);
+        });
+
+        it("should allow updating vertex data on an updatable mesh", () => {
+            const star = CreateStar("star", { points: 5, updatable: true }, scene);
+            const originalPositions = star.getVerticesData("position")!;
+            expect(originalPositions.length).toBeGreaterThan(0);
+
+            // Re-apply different vertex data to the updatable mesh
+            const newVD = CreateStarVertexData({ points: 4 });
+            expect(() => newVD.applyToMesh(star, true)).not.toThrow();
+            const updatedPositions = star.getVerticesData("position")!;
+            // 4-pt star has different vertex count than 5-pt star
+            expect(updatedPositions.length).not.toBe(originalPositions.length);
+        });
+
+        it("should pass frontUVs/backUVs through to the mesh vertex data", () => {
+            const frontUVs = new Vector4(0.2, 0.2, 0.8, 0.8);
+            const backUVs = new Vector4(0.1, 0.1, 0.9, 0.9);
+            const star = CreateStar(
+                "star",
+                {
+                    points: 4,
+                    sideOrientation: VertexData.DOUBLESIDE,
+                    frontUVs,
+                    backUVs,
+                },
+                scene
+            );
+            const uvs = star.getVerticesData("uv");
+            expect(uvs).toBeDefined();
+            expect(uvs!.length).toBeGreaterThan(0);
+        });
     });
 
     // ───────────────────────────────────────────────
@@ -476,12 +664,73 @@ describe("StarBuilder", () => {
         it("should be the same function reference as the named export", () => {
             expect(MeshBuilder.CreateStar).toBe(CreateStar);
         });
+
+        it("should produce a valid mesh when called through MeshBuilder", () => {
+            const engine = new NullEngine({
+                renderHeight: 256,
+                renderWidth: 256,
+                textureSize: 256,
+                deterministicLockstep: false,
+                lockstepMaxSteps: 1,
+            });
+            const scene = new Scene(engine);
+            const star = MeshBuilder.CreateStar("mbStar", { points: 5 }, scene);
+            expect(star).toBeInstanceOf(Mesh);
+            expect(star.name).toBe("mbStar");
+            const positions = star.getVerticesData("position");
+            expect(positions).toBeDefined();
+            expect(positions!.length).toBe(12 * 3);
+            scene.dispose();
+            engine.dispose();
+        });
     });
 
     describe("StarBuilder deprecated shim", () => {
         it("should expose CreateStar on the deprecated StarBuilder object", () => {
             expect(typeof StarBuilder.CreateStar).toBe("function");
             expect(StarBuilder.CreateStar).toBe(CreateStar);
+        });
+
+        it("should produce a valid mesh when called through the deprecated shim", () => {
+            const engine = new NullEngine({
+                renderHeight: 256,
+                renderWidth: 256,
+                textureSize: 256,
+                deterministicLockstep: false,
+                lockstepMaxSteps: 1,
+            });
+            const scene = new Scene(engine);
+            const star = StarBuilder.CreateStar("shimStar", { points: 4, radius: 1 }, scene);
+            expect(star).toBeInstanceOf(Mesh);
+            expect(star.name).toBe("shimStar");
+            const positions = star.getVerticesData("position");
+            expect(positions).toBeDefined();
+            expect(positions!.length).toBe(10 * 3);
+            scene.dispose();
+            engine.dispose();
+        });
+    });
+
+    // ───────────────────────────────────────────────
+    //  Barrel re-export from Builders/index.ts
+    // ───────────────────────────────────────────────
+    describe("Builders/index re-export", () => {
+        it("should re-export CreateStarVertexData from the Builders barrel", async () => {
+            const barrel = await import("core/Meshes/Builders");
+            expect(typeof barrel.CreateStarVertexData).toBe("function");
+            expect(barrel.CreateStarVertexData).toBe(CreateStarVertexData);
+        });
+
+        it("should re-export CreateStar from the Builders barrel", async () => {
+            const barrel = await import("core/Meshes/Builders");
+            expect(typeof barrel.CreateStar).toBe("function");
+            expect(barrel.CreateStar).toBe(CreateStar);
+        });
+
+        it("should re-export StarBuilder from the Builders barrel", async () => {
+            const barrel = await import("core/Meshes/Builders");
+            expect(typeof barrel.StarBuilder).toBe("object");
+            expect(barrel.StarBuilder.CreateStar).toBe(CreateStar);
         });
     });
 });
