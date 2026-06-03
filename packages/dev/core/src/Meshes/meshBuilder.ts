@@ -22,6 +22,7 @@ import { CreateCapsule } from "./Builders/capsuleBuilder";
 import { CreateGeodesic } from "./Builders/geodesicBuilder";
 import { CreateGoldberg } from "./Builders/goldbergBuilder";
 import { CreateText } from "./Builders/textBuilder";
+import { CreateStar } from "./Builders/starBuilder";
 
 /**
  * Class containing static functions to help procedurally build meshes
@@ -56,4 +57,5 @@ export const MeshBuilder = {
     CreateDecal,
     CreateCapsule,
     CreateText,
+    CreateStar,
 };
