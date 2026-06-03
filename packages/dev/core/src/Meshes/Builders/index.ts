@@ -23,3 +23,4 @@ export * from "./icoSphereBuilder";
 export * from "./capsuleBuilder";
 export * from "./textBuilder";
 export * from "./greasedLineBuilder";
+export * from "./starBuilder";
