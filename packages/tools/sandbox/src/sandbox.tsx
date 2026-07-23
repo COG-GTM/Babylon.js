@@ -79,9 +79,9 @@ export class Sandbox extends React.Component<
     }
 > {
     private _globalState: GlobalState;
-    private _logoRef: React.RefObject<HTMLImageElement>;
-    private _dropTextRef: React.RefObject<HTMLDivElement>;
-    private _clickInterceptorRef: React.RefObject<HTMLDivElement>;
+    private _logoRef: React.RefObject<HTMLImageElement | null>;
+    private _dropTextRef: React.RefObject<HTMLDivElement | null>;
+    private _clickInterceptorRef: React.RefObject<HTMLDivElement | null>;
     private _clearColor?: string;
     private _camera?: number;
     private _engine?: AbstractEngine;

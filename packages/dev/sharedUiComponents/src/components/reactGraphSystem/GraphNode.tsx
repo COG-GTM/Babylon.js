@@ -38,7 +38,7 @@ export const SingleGraphNode: FC<PropsWithChildren<IGraphNodeProps>> = (props) =
 
     return (
         <div
-            ref={dragRef}
+            ref={(node) => void dragRef(node)}
             className={ClassNames({ node: true, selected, highlighted }, style)}
             style={{ left: x, top: y, minWidth: width + "px", minHeight: height + "px" }}
             onClick={onClick}

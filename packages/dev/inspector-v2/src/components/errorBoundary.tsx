@@ -101,7 +101,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
         this.setState({ hasError: false, error: null, errorInfo: null });
     };
 
-    override render() {
+    override render(): ReactNode {
         if (this.state.hasError) {
             // If a custom fallback is provided, use it
             if (this.props.fallback) {

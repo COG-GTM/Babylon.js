@@ -57,7 +57,7 @@ interface IPropertyTabComponentState {
 
 export class PropertyTabComponent extends React.Component<IPropertyTabComponentProps, IPropertyTabComponentState> {
     private _onBuiltObserver: Nullable<Observer<void>>;
-    private _modeSelect: React.RefObject<OptionsLine>;
+    private _modeSelect: React.RefObject<OptionsLine | null>;
 
     constructor(props: IPropertyTabComponentProps) {
         super(props);

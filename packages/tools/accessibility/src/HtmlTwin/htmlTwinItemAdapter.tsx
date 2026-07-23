@@ -1,3 +1,4 @@
+import type { JSX } from "react";
 import { getAccessibleTexture, isVisible, getDirectChildrenOf } from "./htmlTwinItem";
 import type { AccessibilityEntity, HTMLTwinItem } from "./htmlTwinItem";
 import { useContext, useEffect, useReducer, useState } from "react";

@@ -20,7 +20,7 @@ export function MakeTeachingMoment(name: string) {
         const [hasDisplayed, setHasDisplayed, resetDisplayed] = useSetting({ key: `TeachingMoments/${name}`, defaultValue: false });
         const [shouldDisplay, setShouldDisplay] = useState(false);
 
-        const deferredRef = useRef<Deferred<void>>();
+        const deferredRef = useRef<Deferred<void> | undefined>(undefined);
 
         useEffect(() => {
             if (!hasDisplayed && !suppress && !deferredRef.current) {

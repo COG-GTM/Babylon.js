@@ -11,7 +11,7 @@ interface IExtensionsComponentProps {
 
 export class ExtensionsComponent extends React.Component<IExtensionsComponentProps, { popupVisible: boolean }> {
     private _popup: Nullable<HTMLDivElement>;
-    private _extensionRef: React.RefObject<HTMLDivElement>;
+    private _extensionRef: React.RefObject<HTMLDivElement | null>;
 
     constructor(props: IExtensionsComponentProps) {
         super(props);

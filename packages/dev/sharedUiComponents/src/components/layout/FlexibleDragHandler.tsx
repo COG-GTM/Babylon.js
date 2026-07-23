@@ -121,7 +121,7 @@ export const FlexibleDragHandler: FC<PropsWithChildren<IFlexibleDragHandlerProps
     };
 
     return (
-        <div ref={drop} style={{ width: "100%", height: "100%" }}>
+        <div ref={(node) => void drop(node)} style={{ width: "100%", height: "100%" }}>
             {props.children}
         </div>
     );

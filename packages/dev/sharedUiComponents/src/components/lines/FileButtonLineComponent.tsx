@@ -12,7 +12,7 @@ export interface IFileButtonLineComponentProps {
 export class FileButtonLineComponent extends React.Component<IFileButtonLineComponentProps> {
     private static _IdGenerator = 0;
     private _id = FileButtonLineComponent._IdGenerator++;
-    private _uploadInputRef: React.RefObject<HTMLInputElement>;
+    private _uploadInputRef: React.RefObject<HTMLInputElement | null>;
 
     constructor(props: IFileButtonLineComponentProps) {
         super(props);

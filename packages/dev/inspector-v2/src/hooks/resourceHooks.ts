@@ -12,7 +12,7 @@ import { useRef, useEffect, useState } from "react";
  * @returns The created resource.
  */
 export function useResource<T extends IDisposable | null | undefined>(factory: () => T, deps?: DependencyList): T {
-    const resourceRef = useRef<T>();
+    const resourceRef = useRef<T | undefined>(undefined);
     const factoryRef = useRef(factory);
     const depsRef = useRef(deps);
     const initializedRef = useRef(false);

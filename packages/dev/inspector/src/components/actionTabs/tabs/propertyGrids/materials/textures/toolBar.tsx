@@ -18,7 +18,7 @@ interface IToolBarProps {
     setMetadata(data: any): void;
     pickerOpen: boolean;
     setPickerOpen(open: boolean): void;
-    pickerRef: React.RefObject<HTMLDivElement>;
+    pickerRef: React.RefObject<HTMLDivElement | null>;
     hasAlpha: boolean;
 }
 

@@ -24,7 +24,7 @@ export interface ITextureLineComponentState {
 }
 
 export class TextureLineComponent extends React.Component<ITextureLineComponentProps, ITextureLineComponentState> {
-    private _canvasRef: React.RefObject<HTMLCanvasElement>;
+    private _canvasRef: React.RefObject<HTMLCanvasElement | null>;
 
     constructor(props: ITextureLineComponentProps) {
         super(props);

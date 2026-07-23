@@ -70,7 +70,7 @@ const CONTROL_OFFSET = 10; //offset in pixels for when a control is added to edi
 
 export class WorkbenchComponent extends React.Component<IWorkbenchComponentProps> {
     private _mouseDown: boolean;
-    private _rootContainer: React.RefObject<HTMLCanvasElement>;
+    private _rootContainer: React.RefObject<HTMLCanvasElement | null>;
     private _setConstraintDirection: boolean = false;
     private _mouseStartPoint: Nullable<Vector2> = null;
     public _scene: Scene;

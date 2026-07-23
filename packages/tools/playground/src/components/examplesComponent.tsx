@@ -25,8 +25,8 @@ export class ExamplesComponent extends React.Component<IExamplesComponentProps, 
     private _documentationRoot = "https://doc.babylonjs.com";
     private _searchUrl =
         "https://babylonjs-newdocs.search.windows.net/indexes/playgrounds/docs?api-version=2020-06-30&$top=1000&api-key=820DCA4087091C0386B0F0A266710390&$filter=isMain%20eq%20true";
-    private _rootRef: React.RefObject<HTMLDivElement>;
-    private _searchBoxRef: React.RefObject<HTMLInputElement>;
+    private _rootRef: React.RefObject<HTMLDivElement | null>;
+    private _searchBoxRef: React.RefObject<HTMLInputElement | null>;
     private _scripts: IScript[];
 
     public constructor(props: IExamplesComponentProps) {

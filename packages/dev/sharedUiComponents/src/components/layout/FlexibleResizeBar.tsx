@@ -58,7 +58,7 @@ export const FlexibleResizeBar: FC<IFlexibleRowResizerProps> = (props) => {
     return (
         <div
             className={ClassNames({ rowDragHandler: props.direction === ResizeDirections.ROW, columnDragHandler: props.direction === ResizeDirections.COLUMN }, style)}
-            ref={drag}
+            ref={(node) => void drag(node)}
         />
     );
 };

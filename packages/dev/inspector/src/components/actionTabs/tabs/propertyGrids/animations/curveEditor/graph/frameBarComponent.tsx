@@ -17,7 +17,7 @@ interface IFrameBarComponentState {}
 
 export class FrameBarComponent extends React.Component<IFrameBarComponentProps, IFrameBarComponentState> {
     private readonly _graphAbsoluteWidth = 788;
-    private _svgHost: React.RefObject<SVGSVGElement>;
+    private _svgHost: React.RefObject<SVGSVGElement | null>;
     private _viewWidth = 748;
     private _viewScale = 1;
     private _offsetX = 0;

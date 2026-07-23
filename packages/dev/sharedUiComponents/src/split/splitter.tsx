@@ -40,7 +40,7 @@ export interface ISplitterProps {
     /**
      * refObject to the splitter element
      */
-    refObject?: React.RefObject<HTMLDivElement>;
+    refObject?: React.RefObject<HTMLDivElement | null>;
 }
 
 /**
@@ -49,7 +49,7 @@ export interface ISplitterProps {
  * @returns the splitter component
  */
 export const Splitter: React.FC<ISplitterProps> = (props) => {
-    const elementRef: React.RefObject<HTMLDivElement> = props.refObject || useRef(null);
+    const elementRef: React.RefObject<HTMLDivElement | null> = props.refObject || useRef(null);
     const splitContext = useContext(SplitContext);
     let isCaptured = false;
     let startValue: number;

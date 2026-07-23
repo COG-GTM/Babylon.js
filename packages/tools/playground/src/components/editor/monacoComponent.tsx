@@ -20,7 +20,7 @@ import "../../scss/editor.scss";
 
 interface IMonacoComponentProps {
     className?: string;
-    refObject: React.RefObject<HTMLDivElement>;
+    refObject: React.RefObject<HTMLDivElement | null>;
     globalState: GlobalState;
 }
 
@@ -48,8 +48,8 @@ export class MonacoComponent extends React.Component<IMonacoComponentProps, ICom
     private readonly _mutationObserver: MutationObserver;
     private _monacoManager: MonacoManager;
     private _draggingPath: string | null = null;
-    private _menuRef: React.RefObject<HTMLDivElement> = React.createRef();
-    private _monacoRef: React.RefObject<HTMLDivElement> = React.createRef();
+    private _menuRef: React.RefObject<HTMLDivElement | null> = React.createRef();
+    private _monacoRef: React.RefObject<HTMLDivElement | null> = React.createRef();
     private _tabsHostRef = React.createRef<HTMLDivElement>();
     private _tabsContentRef = React.createRef<HTMLDivElement>();
     private _disposableObservers: Observer<any>[] = [];

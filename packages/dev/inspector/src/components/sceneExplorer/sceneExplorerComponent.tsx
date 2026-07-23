@@ -82,7 +82,7 @@ export class SceneExplorerComponent extends React.Component<ISceneExplorerCompon
     private _onSelectionRenamedObserver: Nullable<Observer<void>>;
     private _onNewSceneAddedObserver: Nullable<Observer<Scene>>;
     private _onNewSceneObserver: Nullable<Observer<Scene>>;
-    private _sceneExplorerRef: React.RefObject<Resizable>;
+    private _sceneExplorerRef: React.RefObject<Resizable | null>;
     private _mutationTimeout: Nullable<number> = null;
 
     private _once = true;

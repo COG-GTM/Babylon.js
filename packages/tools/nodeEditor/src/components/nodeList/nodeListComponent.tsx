@@ -335,7 +335,7 @@ export class NodeListComponent extends React.Component<INodeListComponentProps, 
         }
     }
 
-    renderFluent(blockMenu: JSX.Element[]) {
+    renderFluent(blockMenu: React.JSX.Element[]) {
         return (
             <div>
                 <SearchBar placeholder="Filter" onChange={(val) => this.filterContent(val.toString())} />
@@ -344,7 +344,7 @@ export class NodeListComponent extends React.Component<INodeListComponentProps, 
         );
     }
 
-    renderOriginal(blockMenu: JSX.Element[]) {
+    renderOriginal(blockMenu: React.JSX.Element[]) {
         return (
             <div id="nmeNodeList">
                 <div className="panes">
@@ -600,7 +600,7 @@ export class NodeListComponent extends React.Component<INodeListComponentProps, 
         }
 
         // Create node menu
-        const blockMenu: JSX.Element[] = [];
+        const blockMenu: React.JSX.Element[] = [];
         for (const key in allBlocks) {
             const blockList = allBlocks[key]
                 .filter((b: string) => !this.state.filter || b.toLowerCase().indexOf(this.state.filter.toLowerCase()) !== -1)

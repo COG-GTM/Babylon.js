@@ -48,10 +48,10 @@ export class Playground extends React.Component<
         engineSwitchDialog: IEngineSwitchDialogRequest | null;
     }
 > {
-    private _monacoRef: React.RefObject<HTMLDivElement>;
-    private _renderingRef: React.RefObject<HTMLDivElement>;
-    private _splitterRef: React.RefObject<HTMLDivElement>;
-    private _splitContainerRef: React.RefObject<HTMLDivElement>;
+    private _monacoRef: React.RefObject<HTMLDivElement | null>;
+    private _renderingRef: React.RefObject<HTMLDivElement | null>;
+    private _splitterRef: React.RefObject<HTMLDivElement | null>;
+    private _splitContainerRef: React.RefObject<HTMLDivElement | null>;
 
     private _globalState: GlobalState;
 

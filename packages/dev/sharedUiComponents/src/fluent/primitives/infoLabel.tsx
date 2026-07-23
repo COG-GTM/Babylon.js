@@ -1,4 +1,4 @@
-import type { FunctionComponent, MouseEvent, MouseEventHandler } from "react";
+import type { FunctionComponent, MouseEvent, MouseEventHandler, JSX } from "react";
 import { useCallback } from "react";
 import { Body1Strong, InfoLabel as FluentInfoLabel, makeStyles, mergeClasses } from "@fluentui/react-components";
 import { useKeyState } from "../hooks/keyboardHooks";

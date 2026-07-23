@@ -27,7 +27,7 @@ interface ISpritePropertyGridComponentProps {
 }
 
 export class SpritePropertyGridComponent extends React.Component<ISpritePropertyGridComponentProps> {
-    private _canvasRef: React.RefObject<HTMLCanvasElement>;
+    private _canvasRef: React.RefObject<HTMLCanvasElement | null>;
     private _imageData: Nullable<Uint8Array> = null;
     private _cachedCellIndex = -1;
 

@@ -151,7 +151,7 @@ export class GenericPropertyTabComponent extends React.Component<IPropertyCompon
             return <></>;
         }
 
-        const componentList: { [groupName: string]: JSX.Element[] } = {},
+        const componentList: { [groupName: string]: React.JSX.Element[] } = {},
             groups: string[] = [];
 
         const classes: string[] = [];

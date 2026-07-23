@@ -1,10 +1,10 @@
-import type { ReactChild } from "react";
+import type { ReactNode } from "react";
 import { ClassNames } from "./classNames";
 import * as styles from "./Label.module.scss";
 
 export type LabelProps = {
     text: string;
-    children?: ReactChild;
+    children?: ReactNode;
     color?: "dark" | "light";
 };
 

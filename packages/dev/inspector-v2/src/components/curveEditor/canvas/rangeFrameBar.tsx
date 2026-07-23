@@ -1,3 +1,4 @@
+import type { JSX } from "react";
 import type { FunctionComponent } from "react";
 
 import { makeStyles, tokens } from "@fluentui/react-components";

@@ -1,7 +1,7 @@
 /* eslint-disable jsdoc/require-jsdoc */
 /* eslint-disable babylonjs/available */
 import * as react from "react";
-import * as reactDOM from "react-dom";
+import { createRoot } from "react-dom/client";
 
 import { type GlobalState } from "./globalState.js";
 import "./assets/styles/main.scss";
@@ -63,8 +63,8 @@ interface IInternalPreviewAreaOptions extends IInspectorOptions {
  * Draws the whole editor, including the side panels and console, and handles global events.
  */
 export class GraphEditor extends react.Component<IGraphEditorProps, IGraphEditorState> {
-    private _graphCanvasRef: react.RefObject<GraphCanvasComponent>;
-    private _diagramContainerRef: react.RefObject<HTMLDivElement>;
+    private _graphCanvasRef: react.RefObject<GraphCanvasComponent | null>;
+    private _diagramContainerRef: react.RefObject<HTMLDivElement | null>;
     private _graphCanvas!: GraphCanvasComponent;
     private _diagramContainer!: HTMLDivElement;
     private _historyStack: Nullable<HistoryStack> = null;
@@ -612,7 +612,8 @@ export class GraphEditor extends react.Component<IGraphEditorProps, IGraphEditor
                 togglePreviewAreaComponent: this.handlePopUp,
                 allowPreviewFillMode: true,
             });
-            reactDOM.render(previewAreaControlComponentHost, host);
+            const root = createRoot(host);
+            root.render(previewAreaControlComponentHost);
         }
     };
 
@@ -643,7 +644,8 @@ export class GraphEditor extends react.Component<IGraphEditorProps, IGraphEditor
                 globalState: this.props.globalState,
                 allowPreviewFillMode: true,
             });
-            reactDOM.render(previewAreaComponentHost, this._previewHost);
+            const root = createRoot(this._previewHost);
+            root.render(previewAreaComponentHost);
         }
     };
 

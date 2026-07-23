@@ -35,5 +35,5 @@ export const DraggableIcon: FC<IDraggableIconProps> = (props) => {
             };
         },
     }));
-    return <img ref={drag} src={props.src} />;
+    return <img ref={(node) => void drag(node)} src={props.src} />;
 };

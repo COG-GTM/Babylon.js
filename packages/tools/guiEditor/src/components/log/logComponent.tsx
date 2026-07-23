@@ -15,7 +15,7 @@ export class LogEntry {
 }
 
 export class LogComponent extends React.Component<ILogComponentProps, { logs: LogEntry[] }> {
-    private _consoleRef: React.RefObject<HTMLDivElement> = React.createRef<HTMLDivElement>();
+    private _consoleRef: React.RefObject<HTMLDivElement | null> = React.createRef<HTMLDivElement>();
     constructor(props: ILogComponentProps) {
         super(props);
 

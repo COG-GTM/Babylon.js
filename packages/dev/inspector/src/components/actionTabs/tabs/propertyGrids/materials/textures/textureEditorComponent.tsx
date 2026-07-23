@@ -29,7 +29,7 @@ declare const _TOOL_DATA_: IToolData;
 interface ITextureEditorComponentProps {
     texture: BaseTexture;
     url: string;
-    window: React.RefObject<PopupComponent>;
+    window: React.RefObject<PopupComponent | null>;
     onUpdate: () => void;
 }
 

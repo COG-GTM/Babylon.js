@@ -1,3 +1,4 @@
+import type { JSX } from "react";
 import type { ScrollToInterface } from "@fluentui-contrib/react-virtualizer";
 import type { MenuCheckedValueChangeData, MenuCheckedValueChangeEvent, TreeItemValue, TreeOpenChangeData, TreeOpenChangeEvent } from "@fluentui/react-components";
 import type { FluentIcon } from "@fluentui/react-icons";

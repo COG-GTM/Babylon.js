@@ -16,10 +16,10 @@ interface IEditAnimationComponentState {
 }
 
 export class EditAnimationComponent extends React.Component<IEditAnimationComponentProps, IEditAnimationComponentState> {
-    private _root: React.RefObject<HTMLDivElement>;
-    private _displayName: React.RefObject<HTMLInputElement>;
-    private _property: React.RefObject<HTMLInputElement>;
-    private _loopModeElement: React.RefObject<HTMLSelectElement>;
+    private _root: React.RefObject<HTMLDivElement | null>;
+    private _displayName: React.RefObject<HTMLInputElement | null>;
+    private _property: React.RefObject<HTMLInputElement | null>;
+    private _loopModeElement: React.RefObject<HTMLSelectElement | null>;
     private _onEditAnimationRequiredObserver: Nullable<Observer<Animation>>;
 
     constructor(props: IEditAnimationComponentProps) {

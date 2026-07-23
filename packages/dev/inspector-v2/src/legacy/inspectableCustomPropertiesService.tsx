@@ -1,3 +1,4 @@
+import type { JSX } from "react";
 import type { IInspectable as InspectableProperty } from "core/index";
 import type { ServiceDefinition } from "../modularity/serviceDefinition";
 import type { IPropertiesService } from "../services/panes/properties/propertiesService";

@@ -22,8 +22,8 @@ interface IPlayHeadComponentState {}
 
 export class PlayHeadComponent extends React.Component<IPlayHeadComponentProps, IPlayHeadComponentState> {
     private readonly _graphAbsoluteWidth = 788;
-    private _playHead: React.RefObject<HTMLDivElement>;
-    private _playHeadCircle: React.RefObject<HTMLDivElement>;
+    private _playHead: React.RefObject<HTMLDivElement | null>;
+    private _playHeadCircle: React.RefObject<HTMLDivElement | null>;
     private _onBeforeRenderObserver: Nullable<Observer<Scene>>;
     private _onActiveAnimationChangedObserver: Nullable<Observer<IActiveAnimationChangedOptions>>;
     private _onRangeFrameBarResizedObserver: Nullable<Observer<number>>;

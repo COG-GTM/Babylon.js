@@ -15,7 +15,7 @@ interface IRangeFrameBarComponentProps {
 interface IRangeFrameBarComponentState {}
 
 export class RangeFrameBarComponent extends React.Component<IRangeFrameBarComponentProps, IRangeFrameBarComponentState> {
-    private _svgHost: React.RefObject<SVGSVGElement>;
+    private _svgHost: React.RefObject<SVGSVGElement | null>;
     private _viewWidth = 748;
     private _offsetX = 10;
     private _isMounted = false;

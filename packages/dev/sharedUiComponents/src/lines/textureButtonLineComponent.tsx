@@ -19,7 +19,7 @@ interface ITextureButtonLineState {
 export class TextureButtonLine extends React.Component<ITextureButtonLineProps, ITextureButtonLineState> {
     private static _IdGenerator = 0;
     private _id = TextureButtonLine._IdGenerator++;
-    private _uploadInputRef: React.RefObject<HTMLInputElement>;
+    private _uploadInputRef: React.RefObject<HTMLInputElement | null>;
 
     constructor(props: ITextureButtonLineProps) {
         super(props);

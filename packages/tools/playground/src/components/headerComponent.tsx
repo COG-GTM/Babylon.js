@@ -13,7 +13,7 @@ interface IHeaderComponentProps {
 }
 
 export class HeaderComponent extends React.Component<IHeaderComponentProps> {
-    private _refVersionNumber: React.RefObject<HTMLSpanElement>;
+    private _refVersionNumber: React.RefObject<HTMLSpanElement | null>;
 
     public constructor(props: IHeaderComponentProps) {
         super(props);

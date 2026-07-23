@@ -22,7 +22,7 @@ interface IPreviewAreaComponentProps {
 export class PreviewAreaComponent extends React.Component<IPreviewAreaComponentProps, { isLoading: boolean }> {
     private _onIsLoadingChangedObserver: Nullable<Observer<boolean>>;
     private _onResetRequiredObserver: Nullable<Observer<boolean>>;
-    private _consoleRef: React.RefObject<HTMLDivElement>;
+    private _consoleRef: React.RefObject<HTMLDivElement | null>;
 
     constructor(props: IPreviewAreaComponentProps) {
         super(props);

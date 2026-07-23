@@ -9,9 +9,9 @@ interface IMetadataComponentProps {
 }
 
 export class MetadataComponent extends React.Component<IMetadataComponentProps, { isVisible: boolean }> {
-    private _titleRef: React.RefObject<HTMLInputElement>;
-    private _descriptionRef: React.RefObject<HTMLTextAreaElement>;
-    private _tagsRef: React.RefObject<HTMLTextAreaElement>;
+    private _titleRef: React.RefObject<HTMLInputElement | null>;
+    private _descriptionRef: React.RefObject<HTMLTextAreaElement | null>;
+    private _tagsRef: React.RefObject<HTMLTextAreaElement | null>;
 
     public constructor(props: IMetadataComponentProps) {
         super(props);

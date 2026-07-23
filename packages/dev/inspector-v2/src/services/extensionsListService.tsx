@@ -1,3 +1,4 @@
+import type { JSX } from "react";
 import type { SelectTabData, SelectTabEvent } from "@fluentui/react-components";
 import type { TriggerProps } from "@fluentui/react-utilities";
 import type { FunctionComponent } from "react";

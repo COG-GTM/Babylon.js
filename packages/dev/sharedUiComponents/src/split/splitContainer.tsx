@@ -26,7 +26,7 @@ export interface ISplitContainerProps {
     /**
      * RefObject to the root div element
      */
-    containerRef?: React.RefObject<HTMLDivElement>;
+    containerRef?: React.RefObject<HTMLDivElement | null>;
 
     /**
      * Optional class name
@@ -70,7 +70,7 @@ export interface ISplitContainerProps {
  * @returns the split container component
  */
 export const SplitContainer: React.FC<PropsWithChildren<ISplitContainerProps>> = (props) => {
-    const elementRef: React.RefObject<HTMLDivElement> = props.containerRef || useRef(null);
+    const elementRef: React.RefObject<HTMLDivElement | null> = props.containerRef || useRef(null);
     const sizes: number[] = [];
     const floatingCells: boolean[] = [];
     const noInitialSizes: boolean[] = [];
