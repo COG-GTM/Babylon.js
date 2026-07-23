@@ -30,8 +30,8 @@ export interface IColorPickerState {
  * Class used to create a color picker
  */
 export class ColorPicker extends React.Component<IColorPickerProps, IColorPickerState> {
-    private _saturationRef: React.RefObject<HTMLDivElement>;
-    private _hueRef: React.RefObject<HTMLDivElement>;
+    private _saturationRef: React.RefObject<HTMLDivElement | null>;
+    private _hueRef: React.RefObject<HTMLDivElement | null>;
     private _isSaturationPointerDown: boolean;
     private _isHuePointerDown: boolean;
 

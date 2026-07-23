@@ -1,3 +1,4 @@
+import type { JSX } from "react";
 import type { Scene } from "core/scene";
 import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import type { Observer } from "core/Misc/observable";

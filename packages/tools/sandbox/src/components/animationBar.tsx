@@ -20,7 +20,7 @@ export class AnimationBar extends React.Component<IAnimationBarProps, { groupInd
     private _currentScene: Scene;
     private _sliderSyncObserver: Nullable<Observer<Scene>>;
     private _currentGroup: Nullable<AnimationGroup>;
-    private _sliderRef: React.RefObject<HTMLInputElement>;
+    private _sliderRef: React.RefObject<HTMLInputElement | null>;
     private _currentPlayingState: boolean;
 
     public constructor(props: IAnimationBarProps) {

@@ -14,8 +14,8 @@ interface IRangeSelectorComponentProps {
 interface IRangeSelectorComponentState {}
 
 export class RangeSelectorComponent extends React.Component<IRangeSelectorComponentProps, IRangeSelectorComponentState> {
-    private _rangeHost: React.RefObject<HTMLDivElement>;
-    private _rangeScrollbarHost: React.RefObject<HTMLDivElement>;
+    private _rangeHost: React.RefObject<HTMLDivElement | null>;
+    private _rangeScrollbarHost: React.RefObject<HTMLDivElement | null>;
     private _viewWidth = 748;
     private _pointerIsDown: boolean;
     private _minFrame: number;

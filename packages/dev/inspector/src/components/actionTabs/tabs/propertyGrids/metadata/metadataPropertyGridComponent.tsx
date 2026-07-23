@@ -36,7 +36,7 @@ export class MetadataGridComponent extends React.Component<
         isValidJson: boolean;
     }
 > {
-    private readonly _textAreaHost: React.RefObject<HTMLDivElement>;
+    private readonly _textAreaHost: React.RefObject<HTMLDivElement | null>;
     /**
      * @param props - component props
      */

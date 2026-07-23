@@ -24,7 +24,7 @@ export interface ITreeItemSelectableComponentProps {
 
 export class TreeItemSelectableComponent extends React.Component<ITreeItemSelectableComponentProps, { isExpanded: boolean; mustExpand: boolean; isSelected: boolean }> {
     private _wasSelected = false;
-    private _thisRef: React.RefObject<HTMLDivElement> = React.createRef<HTMLDivElement>();
+    private _thisRef: React.RefObject<HTMLDivElement | null> = React.createRef<HTMLDivElement>();
 
     constructor(props: ITreeItemSelectableComponentProps) {
         super(props);

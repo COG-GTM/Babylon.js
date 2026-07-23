@@ -14,7 +14,7 @@ interface ISaveAnimationComponentState {}
 
 export class SaveAnimationComponent extends React.Component<ISaveAnimationComponentProps, ISaveAnimationComponentState> {
     private _selectedAnimations: Animation[] = [];
-    private _root: React.RefObject<HTMLDivElement>;
+    private _root: React.RefObject<HTMLDivElement | null>;
 
     constructor(props: ISaveAnimationComponentProps) {
         super(props);

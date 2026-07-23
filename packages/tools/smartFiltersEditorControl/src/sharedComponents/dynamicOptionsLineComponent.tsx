@@ -24,7 +24,7 @@ interface IDynamicOptionsLineState {
  */
 export class DynamicOptionsLine extends Component<IDynamicOptionsLineProps, IDynamicOptionsLineState> {
     private _observer: Nullable<Observer<IInspectableOptions[]>>;
-    private _optionsLineRef: React.RefObject<OptionsLine>;
+    private _optionsLineRef: React.RefObject<OptionsLine | null>;
 
     constructor(props: IDynamicOptionsLineProps) {
         super(props);

@@ -28,9 +28,9 @@ interface IEmbedHostComponentProps {
 
 export class EmbedHostComponent extends React.Component<IEmbedHostComponentProps> {
     private _once = true;
-    private _splitRef: React.RefObject<HTMLDivElement>;
-    private _topPartRef: React.RefObject<HTMLDivElement>;
-    private _bottomPartRef: React.RefObject<HTMLDivElement>;
+    private _splitRef: React.RefObject<HTMLDivElement | null>;
+    private _topPartRef: React.RefObject<HTMLDivElement | null>;
+    private _bottomPartRef: React.RefObject<HTMLDivElement | null>;
 
     constructor(props: IEmbedHostComponentProps) {
         super(props);

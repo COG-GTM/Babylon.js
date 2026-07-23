@@ -72,8 +72,8 @@ export class KeyPointComponent extends React.Component<IKeyPointComponentProps, 
     private _offsetXToMain: number;
     private _offsetYToMain: number;
 
-    private _svgHost: React.RefObject<SVGSVGElement>;
-    private _keyPointSVG: React.RefObject<SVGImageElement>;
+    private _svgHost: React.RefObject<SVGSVGElement | null>;
+    private _keyPointSVG: React.RefObject<SVGImageElement | null>;
 
     private _controlMode = ControlMode.None;
 

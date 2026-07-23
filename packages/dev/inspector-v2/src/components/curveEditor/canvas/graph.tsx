@@ -1,3 +1,4 @@
+import type { JSX } from "react";
 import type { FunctionComponent } from "react";
 import type { Animation } from "core/Animations/animation";
 import type { IAnimationKey } from "core/Animations/animationKey";

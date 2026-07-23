@@ -24,7 +24,7 @@ interface IPreviewMeshControlComponentState {
 }
 
 export class PreviewMeshControlComponent extends React.Component<IPreviewMeshControlComponent, IPreviewMeshControlComponentState> {
-    private _colorInputRef: React.RefObject<HTMLInputElement>;
+    private _colorInputRef: React.RefObject<HTMLInputElement | null>;
     private _onResetRequiredObserver: Nullable<Observer<boolean>>;
     private _onRefreshPreviewMeshControlComponentRequiredObserver: Nullable<Observer<void>>;
 

@@ -35,7 +35,7 @@ export class AnimationGridComponent extends React.Component<IAnimationGridCompon
     private _mainAnimatable: Nullable<Animatable>;
     private _onBeforeRenderObserver: Nullable<Observer<Scene>>;
     private _isPlaying = false;
-    private _timelineRef: React.RefObject<SliderLineComponent>;
+    private _timelineRef: React.RefObject<SliderLineComponent | null>;
     private _animationCurveEditorContext: Nullable<Context>;
     private _animationControl = {
         from: 0,

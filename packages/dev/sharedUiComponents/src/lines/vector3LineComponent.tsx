@@ -26,7 +26,7 @@ interface IVector3LineComponentProps {
     iconLabel?: string;
     lockObject: LockObject;
     directValue?: Vector3;
-    additionalCommands?: JSX.Element[];
+    additionalCommands?: React.JSX.Element[];
 }
 
 export class Vector3LineComponent extends React.Component<IVector3LineComponentProps, { isExpanded: boolean; value: Vector3 }> {

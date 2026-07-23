@@ -56,8 +56,8 @@ interface IInternalPreviewAreaOptions extends IInspectorOptions {
 const LogErrorTrace = true;
 
 export class GraphEditor extends React.Component<IGraphEditorProps, IGraphEditorState> {
-    private _graphCanvasRef: React.RefObject<GraphCanvasComponent>;
-    private _diagramContainerRef: React.RefObject<HTMLDivElement>;
+    private _graphCanvasRef: React.RefObject<GraphCanvasComponent | null>;
+    private _diagramContainerRef: React.RefObject<HTMLDivElement | null>;
     private _graphCanvas: GraphCanvasComponent;
 
     private _previewManager: PreviewManager;

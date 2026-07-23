@@ -43,7 +43,7 @@ export function GizmoLine(props: IGizmoLineProps) {
     const isPivotMoving = React.useRef(false);
     const isDragging = React.useRef(false);
     const isRotating = React.useRef(false);
-    const movedScalePoint = React.useRef<number>();
+    const movedScalePoint = React.useRef<number | undefined>(undefined);
     const lastCursor = React.useRef(new Vector2());
     const pivot = React.useRef(new Vector2());
 

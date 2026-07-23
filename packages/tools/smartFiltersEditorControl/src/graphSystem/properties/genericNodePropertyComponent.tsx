@@ -1,3 +1,4 @@
+import type { JSX } from "react";
 import * as react from "react";
 import { LineContainerComponent } from "../../sharedComponents/lineContainerComponent.js";
 import { TextInputLineComponent } from "shared-ui-components/lines/textInputLineComponent.js";
@@ -13,6 +14,9 @@ import { Observable } from "core/Misc/observable.js";
 import { DynamicOptionsLine } from "../../sharedComponents/dynamicOptionsLineComponent.js";
 import { OutputBlockName } from "../../configuration/constants.js";
 
+/**
+ *
+ */
 export class GenericPropertyComponent extends react.Component<IPropertyComponentProps> {
     constructor(props: IPropertyComponentProps) {
         super(props);
@@ -28,6 +32,9 @@ export class GenericPropertyComponent extends react.Component<IPropertyComponent
     }
 }
 
+/**
+ *
+ */
 export class GeneralPropertyTabComponent extends react.Component<IPropertyComponentProps> {
     constructor(props: IPropertyComponentProps) {
         super(props);
@@ -72,6 +79,9 @@ export class GeneralPropertyTabComponent extends react.Component<IPropertyCompon
     }
 }
 
+/**
+ *
+ */
 export class GenericPropertyTabComponent extends react.Component<IPropertyComponentProps> {
     constructor(props: IPropertyComponentProps) {
         super(props);

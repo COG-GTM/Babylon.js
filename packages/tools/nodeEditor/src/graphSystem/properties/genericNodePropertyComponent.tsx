@@ -134,7 +134,7 @@ export function GetGenericProperties(props: IPropertyComponentProps) {
 }
 
 type GenericContent = {
-    componentList: { [groupName: string]: JSX.Element[] };
+    componentList: { [groupName: string]: React.JSX.Element[] };
     groups: string[];
 };
 function GetGenericPropertiesContent(stateManager: StateManager, nodeData: INodeData): GenericContent | undefined {
@@ -145,7 +145,7 @@ function GetGenericPropertiesContent(stateManager: StateManager, nodeData: INode
         return undefined;
     }
 
-    const componentList: { [groupName: string]: JSX.Element[] } = {},
+    const componentList: { [groupName: string]: React.JSX.Element[] } = {},
         groups: string[] = [];
 
     const classes: string[] = [];

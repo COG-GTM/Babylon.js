@@ -42,9 +42,9 @@ export class WorkbenchEditor extends React.Component<IGraphEditorProps, IGraphEd
 
     private _popUpWindow: Window;
     private _draggedItem: Nullable<string>;
-    private _rootRef: React.RefObject<HTMLDivElement>;
+    private _rootRef: React.RefObject<HTMLDivElement | null>;
     private _onErrorMessageObserver: Nullable<Observer<string>>;
-    private _workbenchRef: React.RefObject<WorkbenchComponent> = React.createRef();
+    private _workbenchRef: React.RefObject<WorkbenchComponent | null> = React.createRef();
 
     override componentDidMount() {
         if (navigator.userAgent.indexOf("Mobile") !== -1) {

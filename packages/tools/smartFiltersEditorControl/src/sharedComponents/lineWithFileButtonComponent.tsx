@@ -13,7 +13,7 @@ interface ILineWithFileButtonComponentProps {
 }
 
 export class LineWithFileButtonComponent extends react.Component<ILineWithFileButtonComponentProps, { isExpanded: boolean }> {
-    private _uploadRef: react.RefObject<HTMLInputElement>;
+    private _uploadRef: react.RefObject<HTMLInputElement | null>;
     constructor(props: ILineWithFileButtonComponentProps) {
         super(props);
 

@@ -34,7 +34,7 @@ export class RenderingComponent extends React.Component<IRenderingComponentProps
     private _engine!: Nullable<Engine>;
     /** Active scene */
     private _scene!: Nullable<Scene>;
-    private _canvasRef: React.RefObject<HTMLCanvasElement>;
+    private _canvasRef: React.RefObject<HTMLCanvasElement | null>;
     private _downloadManager: DownloadManager;
     private _inspectorFallback: boolean = false;
     private _inspectorV2Token: Nullable<IDisposable> = null;

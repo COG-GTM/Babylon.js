@@ -17,8 +17,8 @@ interface IPreviewMeshControlComponent {
 }
 
 export class PreviewMeshControlComponent extends React.Component<IPreviewMeshControlComponent> {
-    private _filePickerRef: React.RefObject<HTMLInputElement>;
-    private _envPickerRef: React.RefObject<HTMLInputElement>;
+    private _filePickerRef: React.RefObject<HTMLInputElement | null>;
+    private _envPickerRef: React.RefObject<HTMLInputElement | null>;
     private _onResetRequiredObserver: Nullable<Observer<boolean>>;
     private _onDropEventObserver: Nullable<Observer<DragEvent>>;
     private _onRefreshPreviewMeshControlComponentRequiredObserver: Nullable<Observer<void>>;

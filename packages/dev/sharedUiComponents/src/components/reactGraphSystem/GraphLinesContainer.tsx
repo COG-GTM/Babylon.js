@@ -31,7 +31,7 @@ export const GraphLinesContainer: FC<PropsWithChildren<IGraphLinesContainerProps
         }),
     }));
     return (
-        <svg width="100%" height="100%" ref={dropRef}>
+        <svg width="100%" height="100%" ref={(node) => void dropRef(node)}>
             <defs>
                 <marker id={MarkerArrowId} markerWidth="15" markerHeight="15" refX="5" refY="5" orient="auto">
                     <path d="M 0 0 L 10 5 L 0 10 z" stroke="black" />

@@ -37,7 +37,7 @@ export class TreeItemSelectableComponent extends React.Component<ITreeItemSelect
     private _onSelectionChangedObservable: Nullable<Observer<any>>;
     private _onDraggingEndObservable: Nullable<Observer<any>>;
     private _onDraggingStartObservable: Nullable<Observer<any>>;
-    private _thisRef: React.RefObject<HTMLDivElement> = React.createRef<HTMLDivElement>();
+    private _thisRef: React.RefObject<HTMLDivElement | null> = React.createRef<HTMLDivElement>();
     /** flag flipped onDragEnter if dragOver is already true
      * prevents dragLeave from immediately setting dragOver to false
      * required to make dragging work as expected

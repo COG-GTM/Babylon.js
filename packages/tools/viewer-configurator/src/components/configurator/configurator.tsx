@@ -200,7 +200,7 @@ const HotSpotEntry: FunctionComponent<{
     const [isPicking, setIsPicking] = useState(false);
     const [hasPicked, setHasPicked] = useState(false);
 
-    const pickingOperation = useRef<IDisposable>();
+    const pickingOperation = useRef<IDisposable | undefined>(undefined);
 
     useEffect(() => {
         return () => pickingOperation.current?.dispose();

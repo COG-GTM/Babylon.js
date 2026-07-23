@@ -17,12 +17,12 @@ interface IAddAnimationComponentState {
 }
 
 export class AddAnimationComponent extends React.Component<IAddAnimationComponentProps, IAddAnimationComponentState> {
-    private _root: React.RefObject<HTMLDivElement>;
-    private _displayName: React.RefObject<HTMLInputElement>;
-    private _property: React.RefObject<HTMLInputElement>;
-    private _typeElement: React.RefObject<HTMLSelectElement>;
-    private _propertylement: React.RefObject<HTMLSelectElement>;
-    private _loopModeElement: React.RefObject<HTMLSelectElement>;
+    private _root: React.RefObject<HTMLDivElement | null>;
+    private _displayName: React.RefObject<HTMLInputElement | null>;
+    private _property: React.RefObject<HTMLInputElement | null>;
+    private _typeElement: React.RefObject<HTMLSelectElement | null>;
+    private _propertylement: React.RefObject<HTMLSelectElement | null>;
+    private _loopModeElement: React.RefObject<HTMLSelectElement | null>;
 
     constructor(props: IAddAnimationComponentProps) {
         super(props);

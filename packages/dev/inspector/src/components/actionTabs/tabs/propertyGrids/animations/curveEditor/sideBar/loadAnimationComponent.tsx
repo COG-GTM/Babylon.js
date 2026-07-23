@@ -12,8 +12,8 @@ interface ILoadAnimationComponentProps {
 interface ILoadAnimationComponentState {}
 
 export class LoadAnimationComponent extends React.Component<ILoadAnimationComponentProps, ILoadAnimationComponentState> {
-    private _root: React.RefObject<HTMLDivElement>;
-    private _textInput: React.RefObject<HTMLInputElement>;
+    private _root: React.RefObject<HTMLDivElement | null>;
+    private _textInput: React.RefObject<HTMLInputElement | null>;
 
     constructor(props: ILoadAnimationComponentProps) {
         super(props);

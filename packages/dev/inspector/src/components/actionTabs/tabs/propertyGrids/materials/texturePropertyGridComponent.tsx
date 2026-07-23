@@ -112,8 +112,8 @@ const TextureType = [
  */
 export class TexturePropertyGridComponent extends React.Component<ITexturePropertyGridComponentProps, ITexturePropertyGridComponentState> {
     private _adtInstrumentation: Nullable<AdvancedDynamicTextureInstrumentation>;
-    private _popoutWindowRef: React.RefObject<PopupComponent>;
-    private _textureLineRef: React.RefObject<TextureLineComponent>;
+    private _popoutWindowRef: React.RefObject<PopupComponent | null>;
+    private _textureLineRef: React.RefObject<TextureLineComponent | null>;
 
     private _textureInspectorSize = { width: 1024, height: 490 };
 

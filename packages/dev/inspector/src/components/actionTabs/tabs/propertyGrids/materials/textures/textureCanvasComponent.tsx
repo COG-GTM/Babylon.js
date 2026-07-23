@@ -2,9 +2,9 @@ import * as React from "react";
 import type { BaseTexture } from "core/Materials/Textures/baseTexture";
 
 interface ITextureCanvasComponentProps {
-    canvasUI: React.RefObject<HTMLCanvasElement>;
-    canvas2D: React.RefObject<HTMLCanvasElement>;
-    canvas3D: React.RefObject<HTMLCanvasElement>;
+    canvasUI: React.RefObject<HTMLCanvasElement | null>;
+    canvas2D: React.RefObject<HTMLCanvasElement | null>;
+    canvas3D: React.RefObject<HTMLCanvasElement | null>;
     texture: BaseTexture;
 }
 

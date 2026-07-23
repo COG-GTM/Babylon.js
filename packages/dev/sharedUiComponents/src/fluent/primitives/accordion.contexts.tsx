@@ -144,7 +144,7 @@ export type AccordionContextValue = {
     /** Feature flags. */
     features: AccordionFeatures;
     /** Ref for the pinned items portal container. */
-    pinnedContainerRef: RefObject<HTMLDivElement>;
+    pinnedContainerRef: RefObject<HTMLDivElement | null>;
     /** Map of registered item IDs to labels (for duplicate detection and section empty checks). */
     registeredItemIds: Map<string, string>;
 };

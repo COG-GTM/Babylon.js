@@ -11,7 +11,7 @@ interface IFileMultipleButtonLineComponentProps {
 export class FileMultipleButtonLineComponent extends React.Component<IFileMultipleButtonLineComponentProps> {
     private static _IdGenerator = 0;
     private _id = FileMultipleButtonLineComponent._IdGenerator++;
-    private _uploadInputRef: React.RefObject<HTMLInputElement>;
+    private _uploadInputRef: React.RefObject<HTMLInputElement | null>;
 
     constructor(props: IFileMultipleButtonLineComponentProps) {
         super(props);

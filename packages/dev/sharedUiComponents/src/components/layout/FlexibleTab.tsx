@@ -70,10 +70,10 @@ export const FlexibleTab: FC<IFlexibleTabProps> = (props) => {
     );
     return (
         <div className={ClassNames({ tab: true, tabSelected: props.selected, tabGrabbed: isDragging, tabNormal: !props.selected && !isDragging }, style)}>
-            <div ref={drag} className={style.tabText} onClick={props.onClick}>
+            <div ref={(node) => void drag(node)} className={style.tabText} onClick={props.onClick}>
                 {props.title}
             </div>
-            <div className={ClassNames({ dropZone: true, dropZoneCanDrop: canDrop }, style)} ref={drop}></div>
+            <div className={ClassNames({ dropZone: true, dropZoneCanDrop: canDrop }, style)} ref={(node) => void drop(node)}></div>
             <div className={ClassNames({ dropBarIndicator: true, dropBarIndicatorOver: isOver }, style)}></div>
         </div>
     );

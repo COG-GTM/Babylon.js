@@ -41,9 +41,9 @@ export class GraphComponent extends React.Component<IGraphComponentProps, IGraph
     private _maxValue: number;
     private _minFrame: number;
     private _maxFrame: number;
-    private _svgHost: React.RefObject<SVGSVGElement>;
-    private _svgHost2: React.RefObject<SVGSVGElement>;
-    private _selectionRectangle: React.RefObject<HTMLDivElement>;
+    private _svgHost: React.RefObject<SVGSVGElement | null>;
+    private _svgHost2: React.RefObject<SVGSVGElement | null>;
+    private _selectionRectangle: React.RefObject<HTMLDivElement | null>;
     private _curves: Curve[];
 
     private _pointerIsDown: boolean;

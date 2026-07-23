@@ -44,8 +44,8 @@
         "@babylonjs/serializers": "8.55.3",
         "@dev/inspector-legacy": "1.0.0",
         "@lts/gui": "1.0.0",
-        "react": "^18.2.0",
-        "react-dom": "^18.2.0"
+        "react": "^19.0.0",
+        "react-dom": "^19.0.0"
     },
     "keywords": [
         "3D",

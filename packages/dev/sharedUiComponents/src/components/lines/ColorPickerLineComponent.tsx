@@ -22,9 +22,9 @@ interface IColorPickerComponentState {
 }
 
 export class ColorPickerLineComponent extends React.Component<IColorPickerLineComponentProps, IColorPickerComponentState> {
-    private _floatRef: React.RefObject<HTMLDivElement>;
-    private _floatHostRef: React.RefObject<HTMLDivElement>;
-    private _coverRef: React.RefObject<HTMLDivElement>;
+    private _floatRef: React.RefObject<HTMLDivElement | null>;
+    private _floatHostRef: React.RefObject<HTMLDivElement | null>;
+    private _coverRef: React.RefObject<HTMLDivElement | null>;
 
     constructor(props: IColorPickerLineComponentProps) {
         super(props);

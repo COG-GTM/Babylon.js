@@ -7,7 +7,7 @@ import {
     CopyRegular,
     Copy16Regular,
 } from "@fluentui/react-icons";
-import type { FunctionComponent, HTMLProps, PropsWithChildren, MouseEvent } from "react";
+import type { FunctionComponent, HTMLProps, PropsWithChildren, MouseEvent, JSX } from "react";
 import type { AccordionSectionItemProps } from "../../primitives/accordion";
 import { AccordionSectionItem } from "../../primitives/accordion";
 import { useContext, useState, forwardRef, cloneElement, isValidElement, useRef, useCallback } from "react";
@@ -181,7 +181,7 @@ export const PropertyLine = forwardRef<HTMLDivElement, PropsWithChildren<Propert
 
     // Process children to handle nullable state -- creating component in disabled state with default value in lieu of null value
     const processedChildren =
-        (nullable || ignoreNullable) && isValidElement(children)
+        (nullable || ignoreNullable) && isValidElement<Record<string, unknown>>(children)
             ? cloneElement(children, {
                   ...children.props,
                   disabled: children.props.disabled || (nullable && props.value == null),

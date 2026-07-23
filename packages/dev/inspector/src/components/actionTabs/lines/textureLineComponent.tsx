@@ -17,7 +17,7 @@ interface ITextureLineComponentProps {
 }
 
 export class TextureLineComponent extends React.Component<ITextureLineComponentProps, { channels: TextureChannelsToDisplay; face: number }> {
-    private _canvasRef: React.RefObject<HTMLCanvasElement>;
+    private _canvasRef: React.RefObject<HTMLCanvasElement | null>;
 
     private static _TextureChannelStates = {
         R: { R: true, G: false, B: false, A: false },

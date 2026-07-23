@@ -8,7 +8,7 @@ interface IFileButtonLineComponentProps {
 }
 
 export class FileButtonLineComponent extends React.Component<IFileButtonLineComponentProps> {
-    private _uploadRef: React.RefObject<HTMLInputElement>;
+    private _uploadRef: React.RefObject<HTMLInputElement | null>;
 
     constructor(props: IFileButtonLineComponentProps) {
         super(props);

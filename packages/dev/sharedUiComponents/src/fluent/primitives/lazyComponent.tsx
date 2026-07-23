@@ -25,7 +25,7 @@ export function MakeLazyComponent<ComponentT extends ComponentType<any>>(getComp
         return { default: component };
     });
 
-    return forwardRef<ElementRef<typeof Spinner | ComponentT>, WrappedComponentProps>((props, ref) => {
+    return forwardRef<unknown, WrappedComponentProps>((props, ref) => {
         const { spinnerSize = defaultProps?.spinnerSize, spinnerLabel = defaultProps?.spinnerLabel, ...rest } = props;
 
         const componentProps = { ...rest, ref };

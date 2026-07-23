@@ -4,6 +4,7 @@ import type { ImmutablePrimitiveProps, PrimitiveProps } from "./primitive";
 import { makeStyles, tokens, Tooltip } from "@fluentui/react-components";
 import { LinkDismissRegular, LinkEditRegular } from "@fluentui/react-icons";
 import { useEffect, useMemo, useRef, useState } from "react";
+import type { JSX } from "react";
 
 import { Button } from "./button";
 import { ComboBox } from "./comboBox";

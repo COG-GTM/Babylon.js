@@ -1,6 +1,6 @@
 import type { ThinEngine } from "core/Engines/thinEngine";
 import * as react from "react";
-import * as reactDOM from "react-dom";
+import { createRoot } from "react-dom/client";
 import { GlobalState, type TexturePreset } from "./globalState.js";
 import { GraphEditor } from "./graphEditor.js";
 import { RegisterToDisplayManagers } from "./graphSystem/registerToDisplayLedger.js";
@@ -231,7 +231,8 @@ export class SmartFilterEditorControl {
             globalState: globalState,
         });
 
-        reactDOM.render(graphEditor, hostElement);
+        const root = createRoot(hostElement);
+        root.render(graphEditor);
 
         this._CurrentState = globalState;
 

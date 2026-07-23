@@ -646,7 +646,7 @@ export class GraphNode {
         }
     }
 
-    public renderProperties(): Nullable<JSX.Element> {
+    public renderProperties(): Nullable<React.JSX.Element> {
         let control = PropertyLedger.RegisteredControls[this.content.getClassName()];
 
         if (!control) {

@@ -16,7 +16,7 @@ interface IFooterComponentProps {
 }
 
 export class FooterComponent extends React.Component<IFooterComponentProps> {
-    private _fpsRef: React.RefObject<HTMLDivElement>;
+    private _fpsRef: React.RefObject<HTMLDivElement | null>;
 
     public constructor(props: IFooterComponentProps) {
         super(props);
