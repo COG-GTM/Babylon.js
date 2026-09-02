@@ -181,6 +181,57 @@ describe("Player messaging", () => {
 
             await expect(player.preWarmPlayerAsync()).rejects.toThrow("already playing or disposed");
         });
+
+        it("throws when the player is already playing", async () => {
+            const player = new Player();
+            const container = createContainer(200, 100);
+            await player.playAnimationAsync(createInput(container, rawAnimation));
+            worker.postMessage.mockClear();
+
+            await expect(player.preWarmPlayerAsync()).rejects.toThrow("already playing or disposed");
+
+            expect(worker.postMessage).not.toHaveBeenCalled();
+        });
+    });
+
+    describe("worker lifecycle", () => {
+        it("reuses the pre-warmed worker for playback", async () => {
+            const player = new Player();
+            const container = createContainer(200, 100);
+            const preWarm = player.preWarmPlayerAsync();
+            sendWorkerMessage(worker, { type: "workerLoaded", payload: { success: true } });
+            await preWarm;
+
+            await expect(player.playAnimationAsync(createInput(container, "https://example.com/anim.json"))).resolves.toBe(true);
+
+            expect(mockCreateLottieWorker).toHaveBeenCalledTimes(1);
+            expect(worker.postMessage.mock.calls.map(([message]) => (message as Message).type)).toEqual(["preWarm", "animationUrl"]);
+        });
+
+        it("terminates the worker when the page unloads", async () => {
+            const player = new Player();
+            const container = createContainer(200, 100);
+            await player.playAnimationAsync(createInput(container, rawAnimation));
+            worker.postMessage.mockClear();
+
+            window.dispatchEvent(new Event("beforeunload"));
+
+            expect(worker.terminate).toHaveBeenCalledTimes(1);
+
+            // The worker is gone, so dispose has nothing left to message
+            player.dispose();
+            expect(worker.postMessage).not.toHaveBeenCalled();
+        });
+
+        it("stops listening for beforeunload once disposed", () => {
+            const player = new Player();
+            void player.preWarmPlayerAsync().catch(() => {});
+
+            player.dispose();
+            window.dispatchEvent(new Event("beforeunload"));
+
+            expect(worker.terminate).not.toHaveBeenCalled();
+        });
     });
 
     describe("playAnimationAsync with a URL source", () => {
@@ -357,16 +408,72 @@ describe("Player messaging", () => {
 
     describe("container resize", () => {
         let resizeCallback: (() => void) | null;
+        let observe: jest.Mock;
+        let disconnect: jest.Mock;
 
         beforeEach(() => {
             resizeCallback = null;
+            observe = jest.fn();
+            disconnect = jest.fn();
             (window as any).ResizeObserver = class ResizeObserverMock {
-                public observe = jest.fn();
-                public disconnect = jest.fn();
+                public observe = observe;
+                public disconnect = disconnect;
                 public constructor(callback: () => void) {
                     resizeCallback = callback;
                 }
             };
+        });
+
+        it("observes the container as soon as playback is requested", async () => {
+            const player = new Player();
+            const container = createContainer(200, 100);
+
+            await player.playAnimationAsync(createInput(container, "https://example.com/anim.json"));
+
+            expect(observe).toHaveBeenCalledTimes(1);
+            expect(observe).toHaveBeenCalledWith(container);
+        });
+
+        it("ignores resizes until the animation size is known", async () => {
+            jest.useFakeTimers();
+
+            const player = new Player();
+            const container = createContainer(200, 100);
+            await player.playAnimationAsync(createInput(container, "https://example.com/anim.json"));
+            worker.postMessage.mockClear();
+
+            Object.defineProperty(container, "clientWidth", { value: 100, configurable: true });
+            resizeCallback!();
+
+            expect(jest.getTimerCount()).toBe(0);
+
+            jest.runOnlyPendingTimers();
+
+            expect(worker.postMessage).not.toHaveBeenCalled();
+        });
+
+        it("disconnects the observer and drops a pending resize on dispose", async () => {
+            jest.useFakeTimers();
+
+            const player = new Player();
+            const container = createContainer(200, 100);
+            await player.playAnimationAsync(createInput(container, rawAnimation));
+            worker.postMessage.mockClear();
+
+            Object.defineProperty(container, "clientWidth", { value: 100, configurable: true });
+            Object.defineProperty(container, "clientHeight", { value: 50, configurable: true });
+            resizeCallback!();
+            expect(jest.getTimerCount()).toBe(1);
+
+            player.dispose();
+
+            expect(disconnect).toHaveBeenCalledTimes(1);
+            expect(jest.getTimerCount()).toBe(0);
+
+            jest.runOnlyPendingTimers();
+
+            expect(worker.postMessage).toHaveBeenCalledTimes(1);
+            expect(worker.postMessage).toHaveBeenCalledWith({ type: "dispose", payload: {} });
         });
 
         it("posts a debounced containerResize message when the scale changes", async () => {
