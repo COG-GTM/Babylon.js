@@ -19,10 +19,14 @@ const mockAnimationController = jest.fn().mockImplementation(() => ({
     setScale: mockSetScale,
     dispose: mockControllerDispose,
 }));
+let mockControllerLoadError: Error | null = null;
 
-jest.mock("../../src/rendering/animationController", () => ({
-    AnimationController: mockAnimationController,
-}));
+jest.mock("../../src/rendering/animationController", () => {
+    if (mockControllerLoadError) {
+        throw mockControllerLoadError;
+    }
+    return { AnimationController: mockAnimationController };
+});
 
 type WorkerMessageHandler = (evt: { data: unknown }) => Promise<void>;
 
@@ -72,6 +76,7 @@ describe("lottie worker message dispatch", () => {
         postMessageSpy = jest.fn();
         (globalThis as any).postMessage = postMessageSpy;
         mockParserLoadError = null;
+        mockControllerLoadError = null;
         mockGetRawAnimationDataAsync.mockReset();
         mockAnimationController.mockClear();
         mockPlayAnimation.mockClear();
@@ -120,6 +125,18 @@ describe("lottie worker message dispatch", () => {
             expect(postMessageSpy).toHaveBeenCalledWith({
                 type: "workerLoaded",
                 payload: { success: false, error: "network down" },
+            });
+        });
+
+        it("replies with a failed workerLoaded message when the animation controller fails to load", async () => {
+            mockControllerLoadError = new Error("controller unavailable");
+
+            await onmessage({ data: { type: "preWarm", payload: {} } satisfies Message });
+
+            expect(postMessageSpy).toHaveBeenCalledTimes(1);
+            expect(postMessageSpy).toHaveBeenCalledWith({
+                type: "workerLoaded",
+                payload: { success: false, error: "controller unavailable" },
             });
         });
 
@@ -221,6 +238,17 @@ describe("lottie worker message dispatch", () => {
             expect(mockPlayAnimation).toHaveBeenCalledTimes(1);
         });
 
+        it("prefers the animation loaded through animationUrl over the payload's animation data", async () => {
+            mockGetRawAnimationDataAsync.mockResolvedValue(rawAnimation);
+            await onmessage({ data: { type: "animationUrl", payload: { url: "https://example.com/anim.json" } } satisfies Message });
+
+            const otherAnimation = { ...rawAnimation, w: 10, h: 20 } as RawLottieAnimation;
+            await onmessage({ data: { type: "startAnimation", payload: createStartAnimationPayload({ animationData: otherAnimation }) } satisfies Message });
+
+            expect(mockAnimationController).toHaveBeenCalledTimes(1);
+            expect(mockAnimationController.mock.calls[0][1]).toBe(rawAnimation);
+        });
+
         it("does nothing when no animation data is available", async () => {
             const payload = createStartAnimationPayload();
 
@@ -228,6 +256,20 @@ describe("lottie worker message dispatch", () => {
 
             expect(mockAnimationController).not.toHaveBeenCalled();
             expect(mockPlayAnimation).not.toHaveBeenCalled();
+        });
+
+        it("finishes loading the controller that animationUrl started loading", async () => {
+            mockGetRawAnimationDataAsync.mockResolvedValue(rawAnimation);
+            await onmessage({ data: { type: "animationUrl", payload: { url: "https://example.com/anim.json" } } satisfies Message });
+
+            // The controller import was kicked off by animationUrl; a fresh import must not be attempted now
+            jest.resetModules();
+            mockControllerLoadError = new Error("should not be loaded again");
+
+            await onmessage({ data: { type: "startAnimation", payload: createStartAnimationPayload() } satisfies Message });
+
+            expect(mockAnimationController).toHaveBeenCalledTimes(1);
+            expect(mockPlayAnimation).toHaveBeenCalledTimes(1);
         });
 
         it("works after a preWarm", async () => {

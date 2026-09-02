@@ -517,6 +517,30 @@ describe("Player messaging", () => {
 
             expect(worker.postMessage).not.toHaveBeenCalled();
         });
+
+        it("drops a pending resize when the worker was terminated by beforeunload", async () => {
+            jest.useFakeTimers();
+
+            const player = new Player();
+            const container = createContainer(200, 100);
+            await player.playAnimationAsync(createInput(container, rawAnimation));
+            worker.postMessage.mockClear();
+
+            Object.defineProperty(container, "clientWidth", { value: 100, configurable: true });
+            Object.defineProperty(container, "clientHeight", { value: 50, configurable: true });
+            resizeCallback!();
+            expect(jest.getTimerCount()).toBe(1);
+
+            window.dispatchEvent(new Event("beforeunload"));
+            jest.runOnlyPendingTimers();
+
+            expect(worker.terminate).toHaveBeenCalledTimes(1);
+            expect(worker.postMessage).not.toHaveBeenCalled();
+
+            const canvas = container.querySelector("canvas") as HTMLCanvasElement;
+            expect(canvas.style.width).toBe("200px");
+            expect(canvas.style.height).toBe("100px");
+        });
     });
 
     describe("dispose", () => {
@@ -554,6 +578,36 @@ describe("Player messaging", () => {
             player.dispose();
 
             expect(mockCreateLottieWorker).not.toHaveBeenCalled();
+        });
+
+        it("is idempotent", async () => {
+            const player = new Player();
+            const container = createContainer(200, 100);
+            await player.playAnimationAsync(createInput(container, rawAnimation));
+            worker.postMessage.mockClear();
+
+            player.dispose();
+            expect(() => player.dispose()).not.toThrow();
+
+            expect(worker.postMessage).toHaveBeenCalledTimes(1);
+            expect(worker.postMessage).toHaveBeenCalledWith({ type: "dispose", payload: {} });
+            expect(container.querySelector("canvas")).toBeNull();
+        });
+
+        it("ignores a workerLoaded reply that arrives after disposal", async () => {
+            const player = new Player();
+            const preWarm = player.preWarmPlayerAsync();
+            const onmessage = worker.onmessage;
+
+            player.dispose();
+            await expect(preWarm).rejects.toThrow("Player disposed");
+            worker.postMessage.mockClear();
+
+            expect(() => onmessage!({ data: { type: "workerLoaded", payload: { success: true } } } as MessageEvent)).not.toThrow();
+            expect(() => onmessage!({ data: { type: "workerLoaded", payload: { success: false, error: "late" } } } as MessageEvent)).not.toThrow();
+
+            expect(worker.postMessage).not.toHaveBeenCalled();
+            await expect(player.preWarmPlayerAsync()).rejects.toThrow("already playing or disposed");
         });
     });
 });
